@@ -1,0 +1,6 @@
+{
+  "BudgetName": "black-pearl-monthly",
+  "BudgetLimit": { "Amount": "90", "Unit": "USD" },
+  "TimeUnit": "MONTHLY",
+  "BudgetType": "COST"
+}
