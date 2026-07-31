@@ -1,0 +1,21 @@
+# secrets — never let treasure leave the hold
+.env
+*.pem
+*.key
+# python (kraken core)
+__pycache__/
+*.pyc
+.venv/
+venv/
+# node (davy jones' locker)
+node_modules/
+dist/
+.vite/
+# terraform (infra)
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+# os / editor grime
+.DS_Store
+*.log
