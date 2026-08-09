@@ -19,3 +19,6 @@ dist/
 # os / editor grime
 .DS_Store
 *.log
+
+# generated output (contains account ids, role arns and node ips)
+kraken/baseline.json
