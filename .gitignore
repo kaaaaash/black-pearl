@@ -21,4 +21,5 @@ dist/
 *.log
 
 # generated output (contains account ids, role arns and node ips)
-kraken/baseline.json
+kraken/baseline*.json
+kraken/findings.json

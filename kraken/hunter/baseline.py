@@ -167,6 +167,7 @@ class Baseline:
                 "resources": Counter(),
                 "namespaces": Counter(),
                 "source_ips": Counter(),
+                "response_codes": Counter(),
                 "user_agents": Counter(),
             }
         )
@@ -223,6 +224,7 @@ class Baseline:
         profile["resources"][resource] += 1
         profile["namespaces"][namespace] += 1
         profile["source_ips"][source_ips[0]] += 1
+        profile["response_codes"][code] += 1
         profile["user_agents"][agent] += 1
 
     def to_dict(
@@ -249,6 +251,9 @@ class Baseline:
                 ),
                 "source_ips": dict(
                     p["source_ips"].most_common(top)
+                ),
+                "response_codes": dict(
+                    p["response_codes"].most_common()
                 ),
                 "user_agents": dict(
                     p["user_agents"].most_common(top)
