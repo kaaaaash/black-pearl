@@ -1,0 +1,362 @@
+"""Second head of the Kraken: turn Hunter findings into assessed verdicts.
+
+detect.py answers "what is unusual here". It has no concept of what is
+dangerous. A backup job running at an odd hour is unusual and harmless. One
+deleted role binding barely moves a rate graph and could be the whole attack.
+This module supplies that missing judgement.
+
+Two rules govern the design.
+
+First, the model never invents a MITRE technique. Each finding kind maps to a
+short candidate list drawn from TECHNIQUES below, the candidates go into the
+prompt, and any identifier that comes back outside that list is rejected. A
+plausible looking but fabricated technique number in a security report is
+worse than no mapping at all.
+
+Second, the model never sets severity. The deterministic floors in detect.py
+own that decision. Handing severity to a non-deterministic component would
+reintroduce exactly the false positive problem those floors were written to
+fix, and would make the result impossible to reason about after the fact.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from typing import Callable, Iterable
+
+# Verified against attack.mitre.org. Keep this table small and curated. A long
+# list makes the prompt worse, not better, and every entry here has to be
+# defensible when someone asks why a finding was mapped to it.
+TECHNIQUES: dict[str, dict[str, str]] = {
+    "T1613": {
+        "name": "Container and Resource Discovery",
+        "tactic": "Discovery",
+        "note": "Enumerating pods, nodes, deployments or cluster state.",
+    },
+    "T1069": {
+        "name": "Permission Groups Discovery",
+        "tactic": "Discovery",
+        "note": "Probing what a credential is allowed to do, often visible as many denials.",
+    },
+    "T1580": {
+        "name": "Cloud Infrastructure Discovery",
+        "tactic": "Discovery",
+        "note": "Enumerating cloud provider resources behind the cluster.",
+    },
+    "T1078.004": {
+        "name": "Valid Accounts: Cloud Accounts",
+        "tactic": "Persistence",
+        "note": "Legitimate cloud identity used from an unexpected place or in an unexpected way.",
+    },
+    "T1098": {
+        "name": "Account Manipulation",
+        "tactic": "Persistence",
+        "note": "Creating or altering accounts, roles or bindings to keep access.",
+    },
+    "T1610": {
+        "name": "Deploy Container",
+        "tactic": "Execution",
+        "note": "Creating workloads to run code inside the cluster.",
+    },
+    "T1609": {
+        "name": "Container Administration Command",
+        "tactic": "Execution",
+        "note": "Executing commands in a running container, such as pods/exec.",
+    },
+    "T1611": {
+        "name": "Escape to Host",
+        "tactic": "Privilege Escalation",
+        "note": "Breaking out of a container onto the node.",
+    },
+    "T1562.001": {
+        "name": "Impair Defenses: Disable or Modify Tools",
+        "tactic": "Defense Evasion",
+        "note": "Removing or altering security controls, admission policy or audit config.",
+    },
+    "T1485": {
+        "name": "Data Destruction",
+        "tactic": "Impact",
+        "note": "Destructive deletion of cluster resources.",
+    },
+}
+
+ASSESSMENTS = ("benign_expected", "needs_review", "likely_malicious")
+CONFIDENCES = ("low", "medium", "high")
+
+# Findings that describe the detector's own state rather than cluster activity.
+# Sending these to a model would spend a request to be told that a missing
+# field is not an intrusion.
+SELF_DIAGNOSTIC_KINDS = ("denial_checks_unavailable",)
+
+RATIONALE_LIMIT = 320
+
+
+def clip(text: str) -> str:
+    """Shorten a rationale without cutting a word in half."""
+    if len(text) <= RATIONALE_LIMIT:
+        return text
+    clipped = text[: RATIONALE_LIMIT - 3]
+    if " " in clipped:
+        clipped = clipped[: clipped.rindex(" ")]
+    return clipped.rstrip(" ,;:.") + "..."
+
+
+FENCE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$")
+
+
+def _resource_hints(finding: dict) -> list[str]:
+    """Techniques suggested by the resource a finding touches."""
+    blob = " ".join(
+        str(finding.get(key, "")) for key in ("resource", "detail")
+    ).lower()
+    hints: list[str] = []
+    if "pods/exec" in blob or "pods/attach" in blob:
+        hints += ["T1609", "T1611"]
+    if "role" in blob or "clusterrole" in blob or "serviceaccount" in blob:
+        hints.append("T1098")
+    if "secret" in blob:
+        hints.append("T1613")
+    if "validatingwebhook" in blob or "admission" in blob or "falco" in blob:
+        hints.append("T1562.001")
+    return hints
+
+
+def _verbs(finding: dict) -> list[str]:
+    """Verbs a finding refers to.
+
+    The detector writes a singular "verb" on verb findings and a plural
+    "verbs" list on principal findings, so both spellings are accepted.
+    """
+    single = str(finding.get("verb", "")).strip().lower()
+    if single:
+        return [single]
+    values = finding.get("verbs")
+    if isinstance(values, list):
+        return [str(v).strip().lower() for v in values if str(v).strip()]
+    return []
+
+
+def classify_principal(finding: dict) -> str:
+    """Describe what kind of identity a finding is about.
+
+    The detector already knows this and the model does not, so stating it
+    plainly stops the model inventing provenance it cannot see.
+    """
+    principal = str(finding.get("principal", ""))
+    if principal.startswith("system:") or principal.startswith("eks:"):
+        return "an infrastructure identity belonging to the cluster control plane"
+    if "AWSServiceRole" in principal:
+        return "an AWS service-linked role managed by AWS, not by an operator"
+    if ":user/" in principal or ":assumed-role/" in principal:
+        return "a human or application credential from outside the cluster"
+    if not principal:
+        return "an identity the finding does not name"
+    return "an identity of unknown provenance"
+
+
+def candidates_for(finding: dict) -> list[str]:
+    """Return the technique identifiers worth offering for one finding.
+
+    Ordering is stable so that prompts are reproducible across runs.
+    """
+    kind = str(finding.get("kind", ""))
+    verbs = _verbs(finding)
+
+    base: list[str] = []
+    if kind == "unknown_principal":
+        base = ["T1078.004", "T1613", "T1098"]
+    elif kind == "new_source_ip":
+        base = ["T1078.004", "T1613"]
+    elif kind == "denial_burst":
+        base = ["T1069", "T1613", "T1078.004"]
+    elif kind == "volume_spike":
+        base = ["T1613", "T1580"]
+    elif kind in ("new_verb", "rare_verb_spike"):
+        if any(v.startswith("delete") for v in verbs):
+            base = ["T1485", "T1562.001", "T1098"]
+        elif any(v in ("create", "patch", "update") for v in verbs):
+            base = ["T1610", "T1098", "T1562.001"]
+        else:
+            base = ["T1613", "T1069"]
+    else:
+        base = ["T1613"]
+
+    ordered = list(base)
+    for hint in _resource_hints(finding):
+        if hint not in ordered:
+            ordered.append(hint)
+    return [t for t in ordered if t in TECHNIQUES]
+
+
+def build_prompt(finding: dict, candidates: Iterable[str]) -> str:
+    """Render the triage prompt for one finding.
+
+    The candidate list is spelled out with tactics and notes so the model is
+    choosing between described options rather than recalling a taxonomy.
+    """
+    lines = [
+        "You are a Kubernetes security analyst reviewing one anomaly from an "
+        "audit log detector.",
+        "",
+        "Finding:",
+        json.dumps(finding, indent=2, sort_keys=True),
+        "",
+        "Choose the single best matching technique from this list only:",
+    ]
+    for identifier in candidates:
+        entry = TECHNIQUES[identifier]
+        lines.append(
+            f"- {identifier} {entry['name']} ({entry['tactic']}): {entry['note']}"
+        )
+    lines += [
+        "",
+        f"This principal is {classify_principal(finding)}.",
+        "",
+        "Control plane and AWS service identities carry out routine cluster "
+        "maintenance on their own schedule. A new verb or a volume change "
+        "from one of them is normally expected behaviour rather than "
+        "intrusion. Never describe a system: or eks: principal as a "
+        "non-system identity.",
+        "",
+        "Do not default to needs_review. If the activity fits the "
+        "principal's ordinary job, answer benign_expected and say why. "
+        "Reserve needs_review for activity you cannot account for from the "
+        "finding itself, and likely_malicious for activity that only makes "
+        "sense as an attack.",
+        "",
+        "Reply with one JSON object and nothing else. No markdown, no "
+        "explanation outside the JSON. Use exactly these keys:",
+        '  "technique_id": one identifier from the list above',
+        '  "assessment": one of ' + ", ".join(ASSESSMENTS),
+        '  "confidence": one of ' + ", ".join(CONFIDENCES),
+        '  "rationale": one complete sentence of at most 200 characters, '
+        "citing the specific numbers in the finding",
+    ]
+    return "\n".join(lines)
+
+
+def strip_fences(text: str) -> str:
+    """Remove a markdown code fence if the model wrapped its JSON in one."""
+    cleaned = text.strip()
+    if cleaned.startswith("```"):
+        cleaned = FENCE.sub("", cleaned).strip()
+    return cleaned
+
+
+def extract_json_object(text: str) -> dict:
+    """Pull the first JSON object out of a model reply.
+
+    Raises ValueError if there is nothing parseable, which the caller turns
+    into an unclassified verdict rather than a crash.
+    """
+    cleaned = strip_fences(text)
+    try:
+        document = json.loads(cleaned)
+    except json.JSONDecodeError:
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start == -1 or end == -1 or end <= start:
+            raise ValueError("reply contained no JSON object")
+        try:
+            document = json.loads(cleaned[start : end + 1])
+        except json.JSONDecodeError as error:
+            raise ValueError(f"reply was not valid JSON: {error}") from error
+    if not isinstance(document, dict):
+        raise ValueError("reply was JSON but not an object")
+    return document
+
+
+def unclassified(finding: dict, reason: str) -> dict:
+    """The verdict used whenever the model cannot be trusted for this finding.
+
+    Severity is carried through untouched, so a failed triage never downgrades
+    or hides something the detector considered serious.
+    """
+    return {
+        "kind": finding.get("kind"),
+        "principal": finding.get("principal"),
+        "severity": finding.get("severity"),
+        "technique_id": None,
+        "technique_name": None,
+        "tactic": None,
+        "assessment": "needs_review",
+        "confidence": "low",
+        "rationale": reason,
+        "triaged": False,
+    }
+
+
+def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> dict:
+    """Turn a raw model reply into a verdict, or reject it.
+
+    Every field is checked against a closed set. Anything unexpected produces
+    an unclassified verdict, because a wrong mapping stated confidently is
+    more damaging than an admitted gap.
+    """
+    allowed = list(allowed)
+    identifier = str(document.get("technique_id", "")).strip()
+    if identifier not in allowed:
+        return unclassified(
+            finding,
+            f"model returned technique {identifier or '(none)'}, which was not offered",
+        )
+
+    assessment = str(document.get("assessment", "")).strip().lower()
+    if assessment not in ASSESSMENTS:
+        return unclassified(finding, f"model returned unknown assessment {assessment!r}")
+
+    confidence = str(document.get("confidence", "")).strip().lower()
+    if confidence not in CONFIDENCES:
+        confidence = "low"
+
+    rationale = clip(" ".join(str(document.get("rationale", "")).split()))
+
+    entry = TECHNIQUES[identifier]
+    return {
+        "kind": finding.get("kind"),
+        "principal": finding.get("principal"),
+        "severity": finding.get("severity"),
+        "technique_id": identifier,
+        "technique_name": entry["name"],
+        "tactic": entry["tactic"],
+        "assessment": assessment,
+        "confidence": confidence,
+        "rationale": rationale,
+        "triaged": True,
+    }
+
+
+def triage_finding(finding: dict, call: Callable[[str], str]) -> dict:
+    """Assess one finding. `call` takes a prompt and returns the reply text.
+
+    Injecting the caller keeps this function testable without a network and
+    without an API key.
+    """
+    if finding.get("kind") in SELF_DIAGNOSTIC_KINDS:
+        return unclassified(
+            finding, "detector self-diagnostic, not cluster activity; no triage attempted"
+        )
+
+    candidates = candidates_for(finding)
+    if not candidates:
+        return unclassified(finding, "no candidate techniques for this finding kind")
+
+    try:
+        reply = call(build_prompt(finding, candidates))
+    except Exception as error:  # noqa: BLE001 - one bad finding must not stop the run
+        return unclassified(finding, f"triage call failed: {type(error).__name__}")
+
+    try:
+        document = extract_json_object(reply)
+    except ValueError as error:
+        return unclassified(finding, str(error))
+
+    return validate_verdict(finding, document, candidates)
+
+
+def triage_all(findings: list[dict], call: Callable[[str], str]) -> list[dict]:
+    """Assess every finding, worst first, so the report reads top down."""
+    order = {"high": 0, "medium": 1, "low": 2}
+    ranked = sorted(findings, key=lambda f: order.get(f.get("severity"), 3))
+    return [triage_finding(finding, call) for finding in ranked]
