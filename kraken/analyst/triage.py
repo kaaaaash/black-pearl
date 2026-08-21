@@ -91,6 +91,12 @@ SELF_DIAGNOSTIC_KINDS = ("denial_checks_unavailable",)
 
 RATIONALE_LIMIT = 320
 
+# Appended to the prompt when a first reply could not be parsed.
+REASK = (
+    "\n\nYour previous reply could not be parsed. Reply with the JSON object "
+    "only. No prose, no code fence, and no line breaks inside string values."
+)
+
 
 def clip(text: str) -> str:
     """Shorten a rationale without cutting a word in half."""
@@ -251,15 +257,18 @@ def extract_json_object(text: str) -> dict:
     into an unclassified verdict rather than a crash.
     """
     cleaned = strip_fences(text)
+    # strict=False tolerates raw newlines and tabs inside string values, which
+    # the model emits often enough to matter. A rationale that wraps onto a
+    # second line is a formatting quirk, not a reason to lose the verdict.
     try:
-        document = json.loads(cleaned)
+        document = json.loads(cleaned, strict=False)
     except json.JSONDecodeError:
         start = cleaned.find("{")
         end = cleaned.rfind("}")
         if start == -1 or end == -1 or end <= start:
             raise ValueError("reply contained no JSON object")
         try:
-            document = json.loads(cleaned[start : end + 1])
+            document = json.loads(cleaned[start : end + 1], strict=False)
         except json.JSONDecodeError as error:
             raise ValueError(f"reply was not valid JSON: {error}") from error
     if not isinstance(document, dict):
@@ -310,6 +319,14 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
     if confidence not in CONFIDENCES:
         confidence = "low"
 
+    # An identity absent from the baseline has no history to reason from, so
+    # high confidence is not available to the model on those findings. It may
+    # still say benign_expected, but it says so as an opinion rather than a
+    # settled fact. This is a structural rule, like severity: the detector
+    # owns what we know, the model owns only the interpretation.
+    if finding.get("kind") == "unknown_principal" and confidence == "high":
+        confidence = "medium"
+
     rationale = clip(" ".join(str(document.get("rationale", "")).split()))
 
     entry = TECHNIQUES[identifier]
@@ -349,8 +366,18 @@ def triage_finding(finding: dict, call: Callable[[str], str]) -> dict:
 
     try:
         document = extract_json_object(reply)
-    except ValueError as error:
-        return unclassified(finding, str(error))
+    except ValueError:
+        # One firm reminder is far cheaper than losing the finding. The first
+        # live run threw away its only human credential this way, which was
+        # the single finding that most needed a considered answer.
+        try:
+            reply = call(build_prompt(finding, candidates) + REASK)
+        except Exception as error:  # noqa: BLE001 - same policy as the first call
+            return unclassified(finding, f"retry call failed: {type(error).__name__}")
+        try:
+            document = extract_json_object(reply)
+        except ValueError as error:
+            return unclassified(finding, f"after one retry, {error}")
 
     return validate_verdict(finding, document, candidates)
 

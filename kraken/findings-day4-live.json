@@ -1,0 +1,111 @@
+{
+  "baseline_window": {
+    "end": "2026-08-21T13:15:57.420726+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 30,
+    "start": "2026-08-21T12:45:57.420726+00:00",
+    "streams": [
+      "kube-apiserver-audit-969ddb3b3f54ab7961085ed23aa24b62",
+      "kube-apiserver-audit-a4becf72f4066be5021deee2995fd311"
+    ]
+  },
+  "current_window": {
+    "end": "2026-08-21T13:45:03.996278+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 30,
+    "start": "2026-08-21T13:15:03.996278+00:00",
+    "streams": [
+      "kube-apiserver-audit-969ddb3b3f54ab7961085ed23aa24b62",
+      "kube-apiserver-audit-a4becf72f4066be5021deee2995fd311"
+    ]
+  },
+  "findings": [
+    {
+      "count": 48,
+      "detail": "not present in baseline, 48 events",
+      "kind": "unknown_principal",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "delete",
+        "get",
+        "list",
+        "update",
+        "watch"
+      ]
+    },
+    {
+      "count": 11,
+      "detail": "not present in baseline, 11 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:daemon-set-controller",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "update"
+      ]
+    },
+    {
+      "count": 1,
+      "detail": "not present in baseline, 1 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:root-ca-cert-publisher",
+      "severity": "high",
+      "verbs": [
+        "create"
+      ]
+    },
+    {
+      "count": 1,
+      "detail": "not present in baseline, 1 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:service-account-controller",
+      "severity": "high",
+      "verbs": [
+        "create"
+      ]
+    },
+    {
+      "count": 5,
+      "detail": "used 'create' 5 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:kube-controller-manager",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 8,
+      "detail": "used 'create' 8 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:kube-scheduler",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 52,
+      "detail": "used 'create' 52 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:node:<node>",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 22,
+      "detail": "used 'get' 22 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:node:<node>",
+      "severity": "medium",
+      "verb": "get"
+    },
+    {
+      "count": 10,
+      "detail": "used 'list' 10 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:node:<node>",
+      "severity": "medium",
+      "verb": "list"
+    }
+  ],
+  "generated_at": "2026-08-21T13:45:15.306241+00:00"
+}

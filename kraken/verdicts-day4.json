@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "unknown_principal",
+    "subject": null,
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "The principal is an AWSServiceRoleForAmazonEKS identity, which is infrastructure-controlled and typically benign, but the 'not present in baseline' flag for 4 events indicates this role performed get/list operations outside expected patt...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "subject": null,
+    "severity": "medium",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "The principal eks:kms-storage-migrator is a non-system identity performing a 'create' action 1 time, never seen in baseline, which matches T1098 Account Manipulation for persistence; the medium severity and deviation from baseline warran...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "subject": null,
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "The principal eks:kms-storage-migrator is a non-system service account, and the finding reports 2 list operations never seen in baseline, indicating potential enumeration of cluster resources that warrants investigation.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "subject": null,
+    "severity": "medium",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "The principal eks:kms-storage-migrator is a non-system identity, and the use of 'patch' 11 times with no prior baseline matches constitutes new verb activity warranting investigation into potential credential misuse or privilege escalation.",
+    "triaged": true
+  }
+]

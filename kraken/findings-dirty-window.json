@@ -1,0 +1,323 @@
+{
+  "baseline_window": {
+    "end": "2026-08-12T14:08:49.268510+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 60,
+    "start": "2026-08-12T13:08:49.268510+00:00",
+    "streams": [
+      "kube-apiserver-audit-1b930caa3e03507454353ea5d8d7d27c",
+      "kube-apiserver-audit-4e808c413ef0bce77050acdbfa10322f",
+      "kube-apiserver-audit-5b137d168b624f2b4e7bd1293dd7b114",
+      "kube-apiserver-audit-d380e7504628b23f624b514027ada6c3"
+    ]
+  },
+  "current_window": {
+    "end": "2026-08-21T12:43:43.600447+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 30,
+    "start": "2026-08-21T12:13:43.600447+00:00",
+    "streams": [
+      "kube-apiserver-audit-969ddb3b3f54ab7961085ed23aa24b62",
+      "kube-apiserver-audit-a4becf72f4066be5021deee2995fd311"
+    ]
+  },
+  "findings": [
+    {
+      "addresses": [
+        "110.225.60.161"
+      ],
+      "detail": "requests from 1 address(es) not in baseline, 1 public",
+      "kind": "new_source_ip",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "public_addresses": [
+        "110.225.60.161"
+      ],
+      "severity": "high"
+    },
+    {
+      "baseline_rate": 0.0,
+      "denials": 14,
+      "detail": "14 denials at 0.5/min against baseline 0.00/min",
+      "kind": "denial_burst",
+      "principal": "eks:cloud-controller-manager",
+      "rate": 0.47,
+      "severity": "high"
+    },
+    {
+      "count": 2,
+      "detail": "used 'delete' 2 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:node:<node>",
+      "severity": "high",
+      "verb": "delete"
+    },
+    {
+      "count": 3,
+      "detail": "used 'deletecollection' 3 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:node:<node>",
+      "severity": "high",
+      "verb": "deletecollection"
+    },
+    {
+      "count": 7,
+      "detail": "not present in baseline, 7 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:clusterrole-aggregation-controller",
+      "severity": "high",
+      "verbs": [
+        "patch"
+      ]
+    },
+    {
+      "count": 29,
+      "detail": "not present in baseline, 29 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:deployment-controller",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "update"
+      ]
+    },
+    {
+      "count": 10,
+      "detail": "not present in baseline, 10 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:disruption-controller",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "patch",
+        "update"
+      ]
+    },
+    {
+      "count": 11,
+      "detail": "not present in baseline, 11 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:endpoint-controller",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "update"
+      ]
+    },
+    {
+      "count": 13,
+      "detail": "not present in baseline, 13 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:endpointslice-controller",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "update"
+      ]
+    },
+    {
+      "count": 1,
+      "detail": "not present in baseline, 1 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:endpointslicemirroring-controller",
+      "severity": "high",
+      "verbs": [
+        "create"
+      ]
+    },
+    {
+      "count": 35,
+      "detail": "not present in baseline, 35 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:replicaset-controller",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "delete",
+        "get",
+        "update"
+      ]
+    },
+    {
+      "count": 6,
+      "detail": "not present in baseline, 6 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:tagging-controller",
+      "severity": "high",
+      "verbs": [
+        "get",
+        "patch"
+      ]
+    },
+    {
+      "count": 4,
+      "detail": "not present in baseline, 4 events",
+      "kind": "unknown_principal",
+      "principal": "system:serviceaccount:kube-system:ttl-controller",
+      "severity": "high",
+      "verbs": [
+        "patch"
+      ]
+    },
+    {
+      "count": 2,
+      "detail": "used 'list' 2 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:addon-manager",
+      "severity": "medium",
+      "verb": "list"
+    },
+    {
+      "count": 22,
+      "detail": "used 'patch' 22 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:addon-manager",
+      "severity": "medium",
+      "verb": "patch"
+    },
+    {
+      "baseline_rate": 0.2,
+      "detail": "1.5 events/min against baseline 0.2/min",
+      "kind": "volume_spike",
+      "principal": "eks:addon-manager",
+      "rate": 1.53,
+      "severity": "medium"
+    },
+    {
+      "count": 34,
+      "detail": "used 'create' 34 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:cluster-bootstrap",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 1,
+      "detail": "used 'create' 1 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:kms-storage-migrator",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 2,
+      "detail": "used 'list' 2 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:kms-storage-migrator",
+      "severity": "medium",
+      "verb": "list"
+    },
+    {
+      "count": 11,
+      "detail": "used 'patch' 11 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:kms-storage-migrator",
+      "severity": "medium",
+      "verb": "patch"
+    },
+    {
+      "count": 1,
+      "detail": "used 'create' 1 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "eks:node-manager",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 20,
+      "detail": "used 'patch' 20 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:apiserver",
+      "severity": "medium",
+      "verb": "patch"
+    },
+    {
+      "count": 44,
+      "detail": "used 'patch' 44 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:kube-scheduler",
+      "severity": "medium",
+      "verb": "patch"
+    },
+    {
+      "count": 9,
+      "detail": "used 'get' 9 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:aws-node",
+      "severity": "medium",
+      "verb": "get"
+    },
+    {
+      "count": 6,
+      "detail": "used 'list' 6 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:aws-node",
+      "severity": "medium",
+      "verb": "list"
+    },
+    {
+      "baseline_rate": 0.23,
+      "detail": "1.5 events/min against baseline 0.2/min",
+      "kind": "volume_spike",
+      "principal": "system:serviceaccount:kube-system:daemon-set-controller",
+      "rate": 1.53,
+      "severity": "medium"
+    },
+    {
+      "count": 3,
+      "detail": "used 'create' 3 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:kube-proxy",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 3,
+      "detail": "used 'get' 3 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:kube-proxy",
+      "severity": "medium",
+      "verb": "get"
+    },
+    {
+      "count": 12,
+      "detail": "used 'list' 12 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:kube-proxy",
+      "severity": "medium",
+      "verb": "list"
+    },
+    {
+      "count": 5,
+      "detail": "used 'get' 5 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:node-controller",
+      "severity": "medium",
+      "verb": "get"
+    },
+    {
+      "count": 8,
+      "detail": "used 'patch' 8 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:node-controller",
+      "severity": "medium",
+      "verb": "patch"
+    },
+    {
+      "count": 3,
+      "detail": "used 'update' 3 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:serviceaccount:kube-system:node-controller",
+      "severity": "medium",
+      "verb": "update"
+    },
+    {
+      "baseline_rate": 0.05,
+      "detail": "0.7 events/min against baseline 0.1/min",
+      "kind": "volume_spike",
+      "principal": "system:serviceaccount:kube-system:node-controller",
+      "rate": 0.73,
+      "severity": "medium"
+    }
+  ],
+  "generated_at": "2026-08-21T12:43:51.434784+00:00"
+}

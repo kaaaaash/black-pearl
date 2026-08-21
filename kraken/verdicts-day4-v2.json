@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:sts::974066991644:assumed-role/AWSServiceRoleForAmazonEKS/EKSClusterInsightsAuth",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is an AWS service-linked role (EKSClusterInsightsAuth) that routinely performs get and list verbs for cluster insights; 4 events not in baseline is expected routine maintenance rather than unauthorized discovery.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "eks:kms-storage-migrator",
+    "severity": "medium",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal eks:kms-storage-migrator is an infrastructure identity belonging to the cluster control plane, and the finding shows a new verb 'create' used only 1 time, which is expected routine cluster maintenance activity rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "eks:kms-storage-migrator",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: TimeoutError",
+    "triaged": false
+  },
+  {
+    "kind": "new_verb",
+    "principal": "eks:kms-storage-migrator",
+    "severity": "medium",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal eks:kms-storage-migrator is a control plane identity that routinely performs cluster maintenance, and the finding shows 11 uses of the 'patch' verb never seen in baseline, which is expected behavior for an infrastructure identity rather than intrusion.",
+    "triaged": true
+  }
+]

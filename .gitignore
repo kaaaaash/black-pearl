@@ -23,3 +23,7 @@ dist/
 # generated output (contains account ids, role arns and node ips)
 kraken/baseline*.json
 kraken/findings.json
+# generated artifacts
+vendor/
+infra/*.tfplan
+*.bak
