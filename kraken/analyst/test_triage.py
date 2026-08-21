@@ -1,0 +1,374 @@
+"""Tests for triage.py. No network, no API key, no model.
+
+The model is replaced by callables that return exactly the text we want to
+test against, including the badly behaved replies we expect in practice.
+"""
+
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from triage import (
+    ASSESSMENTS,
+    TECHNIQUES,
+    build_prompt,
+    candidates_for,
+    extract_json_object,
+    strip_fences,
+    triage_all,
+    triage_finding,
+    unclassified,
+    validate_verdict,
+)
+
+checks = 0
+
+
+def check(condition, label):
+    global checks
+    checks += 1
+    if not condition:
+        raise AssertionError(label)
+
+
+# The real finding from Day 3, verbatim in shape.
+VOLUME_SPIKE = {
+    "kind": "volume_spike",
+    "severity": "medium",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "detail": "1.7/min against baseline 0.6/min",
+}
+
+DENIAL_BURST = {
+    "kind": "denial_burst",
+    "severity": "high",
+    "principal": "eks:az-poller",
+    "detail": "108 denials at 3.6/min against baseline 0.00/min",
+}
+
+DELETE_SPIKE = {
+    "kind": "rare_verb_spike",
+    "severity": "high",
+    "principal": "system:serviceaccount:kube-system:replicaset-controller",
+    "verb": "delete",
+    "resource": "apps/replicasets",
+}
+
+EXEC_FINDING = {
+    "kind": "new_verb",
+    "severity": "high",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "verb": "create",
+    "resource": "pods/exec",
+}
+
+# ---------------------------------------------------------------- candidates
+
+check(candidates_for(DENIAL_BURST)[0] == "T1069", "denials lead to permission discovery")
+check("T1485" in candidates_for(DELETE_SPIKE), "delete spike offers data destruction")
+check("T1610" in candidates_for(EXEC_FINDING), "create offers deploy container")
+check("T1609" in candidates_for(EXEC_FINDING), "pods/exec adds admin command")
+check("T1611" in candidates_for(EXEC_FINDING), "pods/exec adds escape to host")
+check(
+    candidates_for(EXEC_FINDING).index("T1610")
+    < candidates_for(EXEC_FINDING).index("T1609"),
+    "kind based candidates come before resource hints",
+)
+check(
+    candidates_for(VOLUME_SPIKE) == candidates_for(VOLUME_SPIKE),
+    "candidate ordering is stable",
+)
+check(
+    len(set(candidates_for(EXEC_FINDING))) == len(candidates_for(EXEC_FINDING)),
+    "no duplicate candidates",
+)
+for finding in (VOLUME_SPIKE, DENIAL_BURST, DELETE_SPIKE, EXEC_FINDING):
+    check(
+        all(t in TECHNIQUES for t in candidates_for(finding)),
+        "every candidate exists in the table",
+    )
+check(candidates_for({"kind": "something_new"}) == ["T1613"], "unknown kind still maps")
+
+# A role binding change should raise account manipulation regardless of kind.
+check(
+    "T1098" in candidates_for(
+        {"kind": "volume_spike", "resource": "rbac.authorization.k8s.io/clusterroles"}
+    ),
+    "clusterrole resource adds account manipulation",
+)
+
+# --------------------------------------------------------------------- prompt
+
+prompt = build_prompt(DENIAL_BURST, candidates_for(DENIAL_BURST))
+check("T1069" in prompt, "candidate identifier in prompt")
+check("Permission Groups Discovery" in prompt, "candidate name in prompt")
+check("108 denials" in prompt, "finding detail reaches the prompt")
+check("T1485" not in prompt, "uncandidate techniques are not offered")
+check("system: or eks:" in prompt, "infrastructure guidance included")
+for assessment in ASSESSMENTS:
+    check(assessment in prompt, f"{assessment} offered in prompt")
+
+# ------------------------------------------------------------ reply parsing
+
+check(strip_fences('```json\n{"a": 1}\n```') == '{"a": 1}', "json fence stripped")
+check(strip_fences('```\n{"a": 1}\n```') == '{"a": 1}', "bare fence stripped")
+check(strip_fences('  {"a": 1}  ') == '{"a": 1}', "plain json untouched")
+check(extract_json_object('{"a": 1}')["a"] == 1, "plain object parsed")
+check(
+    extract_json_object('Here is my answer: {"a": 2} hope that helps')["a"] == 2,
+    "object recovered from surrounding prose",
+)
+check(extract_json_object('```json\n{"a": 3}\n```')["a"] == 3, "fenced object parsed")
+
+for bad in ("no json here", "", "[1, 2, 3]", "{not json at all"):
+    try:
+        extract_json_object(bad)
+    except ValueError:
+        check(True, "unparseable reply raises ValueError")
+    else:
+        raise AssertionError(f"expected ValueError for {bad!r}")
+
+# ------------------------------------------------------------- validation
+
+good = validate_verdict(
+    DENIAL_BURST,
+    {
+        "technique_id": "T1069",
+        "assessment": "needs_review",
+        "confidence": "medium",
+        "rationale": "108 denials at 3.6/min from a control plane identity.",
+    },
+    candidates_for(DENIAL_BURST),
+)
+check(good["triaged"] is True, "valid reply is marked triaged")
+check(good["technique_name"] == "Permission Groups Discovery", "name filled from table")
+check(good["tactic"] == "Discovery", "tactic filled from table")
+check(good["severity"] == "high", "severity carried through unchanged")
+
+# A technique that exists but was not offered must be refused. This is the
+# guard against the model reaching for something plausible from memory.
+smuggled = validate_verdict(
+    DENIAL_BURST,
+    {"technique_id": "T1485", "assessment": "likely_malicious", "confidence": "high"},
+    candidates_for(DENIAL_BURST),
+)
+check(smuggled["triaged"] is False, "unoffered technique refused")
+check(smuggled["technique_id"] is None, "refused verdict carries no technique")
+check(smuggled["severity"] == "high", "refusal does not alter severity")
+
+# An invented identifier must be refused too.
+invented = validate_verdict(
+    DENIAL_BURST,
+    {"technique_id": "T9999", "assessment": "needs_review", "confidence": "high"},
+    candidates_for(DENIAL_BURST),
+)
+check(invented["triaged"] is False, "invented technique refused")
+check("T9999" in invented["rationale"], "refusal names the offending identifier")
+
+bad_assessment = validate_verdict(
+    DENIAL_BURST,
+    {"technique_id": "T1069", "assessment": "very bad", "confidence": "high"},
+    candidates_for(DENIAL_BURST),
+)
+check(bad_assessment["triaged"] is False, "unknown assessment refused")
+
+# A junk confidence degrades to low rather than failing the whole verdict.
+sloppy = validate_verdict(
+    DENIAL_BURST,
+    {"technique_id": "T1069", "assessment": "needs_review", "confidence": "very sure"},
+    candidates_for(DENIAL_BURST),
+)
+check(sloppy["triaged"] is True, "bad confidence alone does not void the verdict")
+check(sloppy["confidence"] == "low", "bad confidence degrades to low")
+
+# Case and whitespace tolerance.
+messy = validate_verdict(
+    DENIAL_BURST,
+    {
+        "technique_id": " T1069 ",
+        "assessment": "Needs_Review",
+        "confidence": "MEDIUM",
+        "rationale": "line one\n  line two",
+    },
+    candidates_for(DENIAL_BURST),
+)
+check(messy["triaged"] is True, "surrounding whitespace tolerated")
+check(messy["assessment"] == "needs_review", "assessment case normalised")
+check(messy["rationale"] == "line one line two", "rationale whitespace collapsed")
+
+long_rationale = validate_verdict(
+    DENIAL_BURST,
+    {
+        "technique_id": "T1069",
+        "assessment": "needs_review",
+        "confidence": "low",
+        "rationale": "x" * 500,
+    },
+    candidates_for(DENIAL_BURST),
+)
+check(len(long_rationale["rationale"]) <= 320, "long rationale truncated")
+check(long_rationale["rationale"].endswith("..."), "truncation is visible")
+
+# A rationale made of real words must not be cut mid-word, which is what the
+# first live run produced: "outside expected patt...".
+wordy = validate_verdict(
+    DENIAL_BURST,
+    {
+        "technique_id": "T1069",
+        "assessment": "needs_review",
+        "confidence": "low",
+        "rationale": "denial burst observed repeatedly " * 40,
+    },
+    candidates_for(DENIAL_BURST),
+)
+check(len(wordy["rationale"]) <= 320, "wordy rationale clipped")
+check(wordy["rationale"].endswith("..."), "wordy truncation is visible")
+check(
+    wordy["rationale"].removesuffix("...").split()[-1]
+    in ("denial", "burst", "observed", "repeatedly"),
+    "clip ends on a whole word",
+)
+
+# ------------------------------------------------------------ end to end
+
+
+def fake_model(reply):
+    return lambda prompt: reply
+
+
+verdict = triage_finding(
+    DELETE_SPIKE,
+    fake_model(
+        '```json\n{"technique_id": "T1485", "assessment": "benign_expected", '
+        '"confidence": "high", "rationale": "Two deletes by a core controller."}\n```'
+    ),
+)
+check(verdict["triaged"] is True, "fenced end to end reply works")
+check(verdict["technique_id"] == "T1485", "technique recorded")
+check(verdict["assessment"] == "benign_expected", "assessment recorded")
+check(verdict["severity"] == "high", "detector severity survives a benign assessment")
+
+# A self-diagnostic finding must never reach the model at all.
+called = []
+
+
+def spy(prompt):
+    called.append(prompt)
+    return "{}"
+
+
+self_diag = triage_finding(
+    {"kind": "denial_checks_unavailable", "severity": "low", "principal": "baseline"}, spy
+)
+check(called == [], "self-diagnostic findings do not spend a request")
+check(self_diag["triaged"] is False, "self-diagnostic is not triaged")
+check("self-diagnostic" in self_diag["rationale"], "reason explains itself")
+
+
+# A network failure on one finding must not stop the run.
+def exploding(prompt):
+    raise TimeoutError("connection timed out")
+
+
+resilient = triage_finding(VOLUME_SPIKE, exploding)
+check(resilient["triaged"] is False, "failed call yields untriaged verdict")
+check("TimeoutError" in resilient["rationale"], "failure type recorded")
+check(resilient["severity"] == "medium", "severity survives a failed call")
+
+# Ordering: worst first.
+verdicts = triage_all(
+    [VOLUME_SPIKE, DENIAL_BURST, {"kind": "x", "severity": "low", "principal": "s"}],
+    fake_model('{"technique_id": "T1613", "assessment": "needs_review", '
+               '"confidence": "low", "rationale": "r"}'),
+)
+check([v["severity"] for v in verdicts] == ["high", "medium", "low"], "sorted worst first")
+check(len(verdicts) == 3, "every finding produces a verdict")
+
+# An empty findings list is a valid, quiet result.
+check(triage_all([], fake_model("{}")) == [], "no findings yields no verdicts")
+
+# Every verdict, however it was produced, carries the same keys. The war room
+# should never have to special case a shape.
+expected_keys = set(unclassified(VOLUME_SPIKE, "r").keys())
+# ------------------------------------- a raw newline inside a string value
+
+# The model wrapped a rationale onto a second line during the first live run
+# and the verdict was discarded for it. strict=False accepts the reply.
+wrapped = (
+    '{"technique_id": "T1613", "assessment": "benign_expected", '
+    '"confidence": "low", "rationale": "first line\nsecond line"}'
+)
+check(
+    extract_json_object(wrapped)["rationale"].startswith("first line"),
+    "a literal newline inside a string value is tolerated",
+)
+
+# ------------------------------------- one re-ask on an unparseable reply
+
+# The real Day 4 finding that was lost to a bad reply: an operator credential
+# with 48 events, including a delete.
+UNKNOWN = {
+    "kind": "unknown_principal",
+    "severity": "high",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "count": 48,
+    "verbs": ["create", "delete", "get"],
+    "detail": "not present in baseline, 48 events",
+}
+
+GOOD_REPLY = json.dumps(
+    {
+        "technique_id": "T1613",
+        "assessment": "benign_expected",
+        "confidence": "high",
+        "rationale": "An operator running kubectl against a cluster they own.",
+    }
+)
+
+prompts = []
+
+
+def prose_then_json(prompt):
+    prompts.append(prompt)
+    if len(prompts) == 1:
+        return "I am afraid I cannot help with that request."
+    return GOOD_REPLY
+
+
+retried = triage_finding(UNKNOWN, prose_then_json)
+check(retried["triaged"] is True, "an unparseable first reply is retried")
+check(len(prompts) == 2, "exactly one retry, no more")
+check("could not be parsed" in prompts[1], "the retry prompt states the problem")
+
+stubborn = []
+
+
+def always_prose(prompt):
+    stubborn.append(prompt)
+    return "no."
+
+
+gave_up = triage_finding(UNKNOWN, always_prose)
+check(gave_up["triaged"] is False, "a stubborn reply ends unclassified")
+check(len(stubborn) == 2, "the retry is bounded at one")
+check("after one retry" in gave_up["rationale"], "giving up is explained")
+
+# ------------------------------------- confidence cap on unknown_principal
+
+# An identity with no recorded history offers nothing to be confident about,
+# so high confidence is not available on this finding kind at all.
+capped = triage_finding(UNKNOWN, lambda prompt: GOOD_REPLY)
+check(capped["confidence"] == "medium", "unknown_principal cannot claim high")
+check(capped["assessment"] == "benign_expected", "the assessment is left alone")
+
+kept = triage_finding(VOLUME_SPIKE, lambda prompt: GOOD_REPLY)
+check(kept["confidence"] == "high", "other kinds may still be highly confident")
+
+for v in verdicts + [good, smuggled, resilient, self_diag, verdict, capped, kept]:
+    check(set(v.keys()) == expected_keys, "verdict shape is uniform")
+
+check(json.dumps(verdicts) is not None, "verdicts are JSON serialisable")
+
+print(f"{checks} assertions passed")

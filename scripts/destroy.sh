@@ -10,4 +10,4 @@ cd "$ROOT/infra"
 echo "🏴‍☠️  Releasing the Kraken's grip — destroying Black Pearl infra..."
 terraform destroy -auto-approve
 
-echo "⚓  All hands ashore. Nothing left running. Coin saved."
+echo "All hands ashore. Nothing left running. Coin saved."
