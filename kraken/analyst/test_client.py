@@ -4,6 +4,7 @@ import io
 import json
 import sys
 import urllib.error
+import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -228,8 +229,10 @@ check(caller("prompt").startswith("{"), "make_caller returns a working callable"
 
 # ------------------------------------------------------ findings loading
 
-tmp = Path("/data/analyst/tmp")
-tmp.mkdir(parents=True, exist_ok=True)
+# A real temporary directory, wherever this machine keeps them. An earlier
+# version hardcoded a sandbox path, so these tests could only ever pass on
+# the machine that wrote them.
+tmp = Path(tempfile.mkdtemp(prefix="analyst-tests-"))
 
 bare = tmp / "bare.json"
 bare.write_text(json.dumps([{"kind": "volume_spike"}]), encoding="utf-8")
