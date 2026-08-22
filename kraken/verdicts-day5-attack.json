@@ -1,0 +1,38 @@
+[
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "Execution",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: command execution inside a running container. model said: The principal is a human builder credential, and the finding shows 1 create/get/list access to pods/exec, which is consistent with routine developer debugging or inspection activity not present in the baseline.",
+    "triaged": true
+  },
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "structural rule: cluster wide permission change; permission change. model said: The principal is an external human user with 'create', 'get', 'list' verbs on clusterrolebindings, which aligns with account manipulation tasks such as onboarding or permission audits, and this resource was never seen in their baseline...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:apiserver",
+    "severity": "high",
+    "technique_id": "T1485",
+    "technique_name": "Data Destruction",
+    "tactic": "Impact",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:apiserver is a control plane identity that routinely performs maintenance, and the finding reports 2 delete operations never seen in baseline, which aligns with expected infrastructure lifecycle management rather than malicious data destruction.",
+    "triaged": true
+  }
+]

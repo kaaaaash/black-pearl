@@ -235,7 +235,6 @@ class Baseline:
 
         def principal_out(name: str) -> dict[str, Any]:
             p = self.principals[name]
-
             return {
                 "principal": name,
                 "count": p["count"],
@@ -245,6 +244,9 @@ class Baseline:
                 ),
                 "top_resources": dict(
                     p["resources"].most_common(top)
+                ),
+                "resources": dict(
+                    p["resources"].most_common()
                 ),
                 "namespaces": dict(
                     p["namespaces"].most_common(top)

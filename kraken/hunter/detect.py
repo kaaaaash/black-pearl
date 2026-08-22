@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import json
+import profile
 import re
 import sys
 from collections import Counter
@@ -68,6 +69,22 @@ RARE_VERBS = (
     "deletecollection",
 )
 RARE_VERB_MIN = 5
+
+
+SENSITIVE_RESOURCES = (
+    "pods/exec",
+    "pods/attach",
+    "pods/portforward",
+    "secrets",
+    "serviceaccounts",
+    "serviceaccounts/token",
+    "clusterrolebindings",
+    "rolebindings",
+    "clusterroles",
+    "roles",
+    "validatingwebhookconfigurations",
+    "mutatingwebhookconfigurations",
+)
 
 
 SEVERITY_ORDER = {
@@ -137,6 +154,13 @@ def is_public_address(address: str) -> bool:
         return not ipaddress.ip_address(address).is_private
     except ValueError:
         return False
+
+def resource_is_sensitive(key: str) -> bool:
+    """Resource keys are group/resource/subresource, so match on the tail."""
+    parts = [segment for segment in key.split("/") if segment]
+    if not parts:
+        return False
+    return "/".join(parts[-2:]) in SENSITIVE_RESOURCES or parts[-1] in SENSITIVE_RESOURCES
     
 def index_principals(
     data: dict[str, Any],
@@ -154,6 +178,7 @@ def index_principals(
             key,
             {
                 "count": 0,
+                "infra": False,
                 "verbs": Counter(),
                 "resources": Counter(),
                 "source_ips": Counter(),
@@ -165,14 +190,14 @@ def index_principals(
             "count",
             0,
         )
+        if entry.get("infra"):
+            profile["infra"] = True
 
         profile["verbs"].update(
             entry.get("verbs", {})
         )
 
-        profile["resources"].update(
-            entry.get("top_resources", {})
-        )
+        profile["resources"].update(entry.get("resources") or entry.get("top_resources", {}))
 
         profile["source_ips"].update(
             entry.get("source_ips", {})
@@ -292,6 +317,18 @@ def analyse(
                     },
                 )
             )
+        # A familiar verb against a resource this principal has never touched.
+        # Exec and RBAC abuse both arrive as 'create', so verb novelty alone
+        # cannot see them. An older baseline has no resource record at all,
+        # which means unknown, not never-touched.
+        prior_resources = prior.get("resources") or {}
+        # Control plane components legitimately touch every resource type, and
+        # their baselines are the ones top-N truncation hits hardest, so
+        # resource novelty is only claimed for human and workload identities.
+        eligible = bool(prior_resources) and not profile.get("infra")
+        candidates = sorted(set(profile["resources"]) - set(prior_resources)) if eligible else []
+        for resource in [item for item in candidates if resource_is_sensitive(item)]:
+            findings.append(finding("high", "new_resource", name, "touched '{}' {} times, never seen in baseline".format(resource, profile["resources"][resource]), {"resource": resource, "count": profile["resources"][resource], "verbs": sorted(profile["verbs"])}))
 
                 # New source IPs.
         if ip_signal_is_meaningful(name):

@@ -1,0 +1,67 @@
+{
+  "baseline_window": {
+    "end": "2026-08-22T11:23:05.733485+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 120,
+    "start": "2026-08-22T09:23:05.733485+00:00",
+    "streams": [
+      "kube-apiserver-audit-565d6a7b62550025ba62a57d8a8fec73",
+      "kube-apiserver-audit-703e1473d30c8c2e978b1461585c019f",
+      "kube-apiserver-audit-9634b165aca7adb8d14304ee0f270be8",
+      "kube-apiserver-audit-ac8b639034c3bc761533b52480b75f16",
+      "kube-apiserver-audit-b6f9bd5e59085d75fcd2da86507d62f1",
+      "kube-apiserver-audit-e6663ee4b7075c27548742262e1926f6"
+    ]
+  },
+  "current_window": {
+    "end": "2026-08-22T12:00:13.750721+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 20,
+    "start": "2026-08-22T11:40:13.750721+00:00",
+    "streams": [
+      "kube-apiserver-audit-565d6a7b62550025ba62a57d8a8fec73",
+      "kube-apiserver-audit-703e1473d30c8c2e978b1461585c019f",
+      "kube-apiserver-audit-9634b165aca7adb8d14304ee0f270be8",
+      "kube-apiserver-audit-ac8b639034c3bc761533b52480b75f16",
+      "kube-apiserver-audit-b6f9bd5e59085d75fcd2da86507d62f1",
+      "kube-apiserver-audit-e6663ee4b7075c27548742262e1926f6"
+    ]
+  },
+  "findings": [
+    {
+      "count": 1,
+      "detail": "touched 'pods/exec' 1 times, never seen in baseline",
+      "kind": "new_resource",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "resource": "pods/exec",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "count": 2,
+      "detail": "touched 'rbac.authorization.k8s.io/clusterrolebindings' 2 times, never seen in baseline",
+      "kind": "new_resource",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "count": 2,
+      "detail": "used 'delete' 2 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "system:apiserver",
+      "severity": "high",
+      "verb": "delete"
+    }
+  ],
+  "generated_at": "2026-08-22T12:00:22.598621+00:00"
+}
