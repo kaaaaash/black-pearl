@@ -28,7 +28,6 @@ from math import floor
 import re
 from typing import Callable, Iterable
 
-from kraken.hunter.detect import finding
 
 # Verified against attack.mitre.org. Keep this table small and curated. A long
 # list makes the prompt worse, not better, and every entry here has to be
