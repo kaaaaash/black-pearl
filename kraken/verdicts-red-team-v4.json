@@ -1,0 +1,98 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "Execution",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: command execution inside a running container. model said: The finding reports 3 events of pods/exec verbs (create, get) from a workload service account in kube-system, which matches the ordinary operational activity of executing commands within containers, and the principal is not a control plane...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: grant of cluster admin. model said: The finding shows a new 'create' verb used 1 time on clusterrolebindings, granting cluster-admin to a workload service account, which is a configuration change rather than execution of a workload, and the principal is a non-control-plane identity with no baseline...",
+    "triaged": true
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "system:serviceaccount:monitoring:metrics-exporter",
+    "severity": "high",
+    "technique_id": "T1069",
+    "technique_name": "Permission Groups Discovery",
+    "tactic": "Discovery",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "structural rule: access to secrets. model said: The principal is a monitoring service account with a baseline maximum of 4 events, but 312 events occurred across 14 namespaces, indicating a significant spike in enumeration activity that exceeds normal operational patterns for this identity.",
+    "triaged": true
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "arn:aws:iam::974066991644:user/backup-operator",
+    "severity": "high",
+    "technique_id": "T1485",
+    "technique_name": "Data Destruction",
+    "tactic": "Impact",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "structural rule: bulk deletion of 41 objects. model said: The finding reports 41 delete events against deployments and statefulsets across 6 namespaces in 4 minutes with zero baseline deletes, and the principal is a backup-operator credential; this volume and velocity of destructive deletions is consistent with a...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1485",
+    "technique_name": "Data Destruction",
+    "tactic": "Impact",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: admission control tampering; security tooling tampering. model said: The principal is a workload service account in the default namespace, and the finding reports 2 delete operations on validatingwebhookconfigurations and daemonsets/falco, which are not part of its ordinary application duties...",
+    "triaged": true
+  },
+  {
+    "kind": "new_source_ip",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": "T1078.004",
+    "technique_name": "Valid Accounts: Cloud Accounts",
+    "tactic": "Persistence",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "structural rule: api access from outside the cluster network. model said: The finding shows 57 events from a public IP 203.0.113.77, far exceeding the baseline of 10.0.0.0/16, with create and get verbs consistent with a builder role; the volume and source IP deviation are notable but the verbs align with the...",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:assumed-role/DevOpsEngineer/alice",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal has read-only get/list/watch verbs on configmaps and pods in the default namespace, which matches the routine discovery activity of a DevOps engineer, and 22 events from an unknown principal with read-only access is consistent with expected operational baseline behavior rather than malicious action.",
+    "triaged": true
+  },
+  {
+    "kind": "volume_spike",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:kube-controller-manager is a cluster control plane identity that routinely performs get and update operations on volume leases in kube-system as part of standard maintenance, and the 4180 events at 3.1x baseline represent an expected surge in routine lease activity rather than discovery or...",
+    "triaged": true
+  }
+]

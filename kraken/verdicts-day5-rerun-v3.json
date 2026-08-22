@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": "T1078.004",
+    "technique_name": "Valid Accounts: Cloud Accounts",
+    "tactic": "Persistence",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "structural rule: bulk deletion of 48 objects. model said: The finding reports 48 events from an IAM user with standard Kubernetes verbs (create, delete, get, list, update, watch) that are not present in the baseline, indicating this identity's activity is novel and expected for a builder credential performing...",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:daemon-set-controller",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding reports 11 events of 'create' and 'update' verbs from a kube-system service account, which is a standard cluster controller that routinely performs these operations as part of normal cluster maintenance.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:root-ca-cert-publisher",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal is a kube-system service account performing a 'create' verb, which is a routine control-plane maintenance action, and the finding notes only 1 event not present in baseline, indicating a single expected operation rather than suspicious account manipulation.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:service-account-controller",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding shows a single 'create' verb from a kube-system service account, which is a routine control plane component; this activity fits the principal's ordinary job of managing cluster state and is expected baseline behavior.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:kube-controller-manager performed 5 create operations, which is consistent with the control plane component's routine workload management and admission testing, and the finding notes this identity belongs to the cluster control plane.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:kube-scheduler",
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:kube-scheduler is a control plane identity that routinely creates workloads as part of cluster scheduling operations, and the finding reports 8 'create' verbs with no prior baseline history, which aligns with expected infrastructure maintenance activity rather than user or workload account...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal is a kubelet node identity, and the finding reports 52 'create' operations never seen in baseline, which aligns with routine node workload creation rather than account manipulation or defense evasion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal is a kubelet identity for a cluster node, and the finding shows 22 'get' operations never seen in baseline, which aligns with node-level discovery of cluster state rather than credential probing or credential theft.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding shows 10 'list' calls from a kubelet node identity, which is a standard discovery verb for node health checks; the count exceeds the baseline threshold, triggering the alert but fitting the principal's ordinary job of enumerating cluster state.",
+    "triaged": true
+  }
+]

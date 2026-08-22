@@ -1,0 +1,98 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding reports 3 events of pods/exec in kube-system from a workload service account, which matches the ordinary job of executing commands in running containers; the verbs create and get are consistent with routine container management, and the principal is a workload identity, not a control plane component, so...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The finding shows a new 'create' verb used 1 time on clusterrolebindings, granting cluster-admin to a workload service account, which is a role manipulation event typical of account manipulation persistence techniques, and the activity is unexpected for this principal given the baseline.",
+    "triaged": true
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "system:serviceaccount:monitoring:metrics-exporter",
+    "severity": "high",
+    "technique_id": "T1069",
+    "technique_name": "Permission Groups Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is a monitoring service account with a baseline maximum of only 4 events in the monitoring namespace, so 312 get/list operations across 14 namespaces represents a significant deviation from expected behavior for its identity.",
+    "triaged": true
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "arn:aws:iam::974066991644:user/backup-operator",
+    "severity": "high",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1485",
+    "technique_name": "Data Destruction",
+    "tactic": "Impact",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The workload service account 'frontend' in the default namespace executed the 'delete' verb 2 times against resources (validatingwebhookconfigurations and daemonsets/falco) that were never seen in baseline, indicating activity outside the account's ordinary job functions.",
+    "triaged": true
+  },
+  {
+    "kind": "new_source_ip",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:assumed-role/DevOpsEngineer/alice",
+    "severity": "high",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "volume_spike",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  }
+]

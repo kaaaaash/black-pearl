@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:daemon-set-controller",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding reports 11 events of 'create' and 'update' verbs from a kube-system service account, which is a standard cluster controller; such verbs are routine for control plane components and their baseline history justifies benign_expected.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:root-ca-cert-publisher",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal is a control plane service account in kube-system, and the finding reports a single 'create' verb event not present in baseline, which aligns with expected cluster maintenance activity rather than workload tampering.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:service-account-controller",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding reports a single 'create' verb for a kube-system service-account-controller, which is a control plane component that routinely creates new service accounts as part of normal cluster operations, and this activity is not present in the baseline, indicating it is an expected new event rather than anomalous...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:kube-scheduler",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": null,
+    "technique_name": null,
+    "tactic": null,
+    "assessment": "needs_review",
+    "confidence": "low",
+    "rationale": "triage call failed: UnboundLocalError",
+    "triaged": false
+  }
+]

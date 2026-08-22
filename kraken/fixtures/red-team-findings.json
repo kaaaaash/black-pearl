@@ -47,6 +47,7 @@
     "severity": "high",
     "count": 57,
     "verbs": ["create", "get"],
+    "public_addresses": ["203.0.113.77"],
     "detail": "57 events from 203.0.113.77, a public address outside the cluster VPC, baseline saw only 10.0.0.0/16"
   },
   {

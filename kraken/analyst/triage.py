@@ -21,9 +21,14 @@ fix, and would make the result impossible to reason about after the fact.
 
 from __future__ import annotations
 
+from itertools import count
+from itertools import count
 import json
+from math import floor
 import re
 from typing import Callable, Iterable
+
+from kraken.hunter.detect import finding
 
 # Verified against attack.mitre.org. Keep this table small and curated. A long
 # list makes the prompt worse, not better, and every entry here has to be
@@ -90,12 +95,34 @@ CONFIDENCES = ("low", "medium", "high")
 SELF_DIAGNOSTIC_KINDS = ("denial_checks_unavailable",)
 
 RATIONALE_LIMIT = 320
+CONTROL_PLANE_NAMESPACES = ("kube-system", "kube-node-lease", "kube-public")
 
 # Appended to the prompt when a first reply could not be parsed.
 REASK = (
     "\n\nYour previous reply could not be parsed. Reply with the JSON object "
     "only. No prose, no code fence, and no line breaks inside string values."
 )
+# Activity with no ordinary operational explanation in this cluster. The model
+# may add context to these findings but it may not call them benign. Text
+# matching is deliberate here: the detector writes detail, so these needles
+# must stay aligned with its wording, and the tests assert that they do.
+NEVER_BENIGN = (
+    ("pods/exec", "command execution inside a running container"),
+    ("pods/attach", "attaching to a running container"),
+    ("cluster-admin", "grant of cluster admin"),
+    ("validatingwebhook", "admission control tampering"),
+    ("mutatingwebhook", "admission control tampering"),
+    ("falco", "security tooling tampering"),
+)
+
+# Activity that may be legitimate but must reach a human either way.
+NEEDS_HUMAN = (
+    ("clusterrolebinding", "cluster wide permission change"),
+    ("rolebinding", "permission change"),
+    ("secret", "access to secrets"),
+)
+
+DESTRUCTIVE_DELETE_MIN = 10
 
 
 def clip(text: str) -> str:
@@ -150,16 +177,23 @@ def classify_principal(finding: dict) -> str:
     plainly stops the model inventing provenance it cannot see.
     """
     principal = str(finding.get("principal", ""))
+    if not principal:
+        return "an identity the finding does not name"
+    if principal.startswith("system:serviceaccount:"):
+        parts = principal.split(":")
+        namespace = parts[2] if len(parts) > 2 else "an unnamed"
+        if namespace in CONTROL_PLANE_NAMESPACES:
+            return "a service account in the " + namespace + " namespace, which normally means a cluster controller"
+        return "a workload service account in the " + namespace + " namespace, an application identity that is not part of the control plane"
+    if principal.startswith("system:node:"):
+        return "a kubelet identity belonging to one cluster node"
     if principal.startswith("system:") or principal.startswith("eks:"):
         return "an infrastructure identity belonging to the cluster control plane"
     if "AWSServiceRole" in principal:
         return "an AWS service-linked role managed by AWS, not by an operator"
     if ":user/" in principal or ":assumed-role/" in principal:
         return "a human or application credential from outside the cluster"
-    if not principal:
-        return "an identity the finding does not name"
     return "an identity of unknown provenance"
-
 
 def candidates_for(finding: dict) -> list[str]:
     """Return the technique identifiers worth offering for one finding.
@@ -219,11 +253,15 @@ def build_prompt(finding: dict, candidates: Iterable[str]) -> str:
         "",
         f"This principal is {classify_principal(finding)}.",
         "",
-        "Control plane and AWS service identities carry out routine cluster "
-        "maintenance on their own schedule. A new verb or a volume change "
-        "from one of them is normally expected behaviour rather than "
-        "intrusion. Never describe a system: or eks: principal as a "
-        "non-system identity.",
+        "Judge the activity, not the name. An identity's name is chosen by "
+        "whoever created it and proves nothing on its own: a credential "
+        "called backup-operator deleting workloads is not thereby a backup. "
+        "Only the baseline history and the verbs in the finding are evidence.",
+        "",
+        "Control plane components and AWS service identities carry out "
+        "routine maintenance on their own schedule, so a new verb or a "
+        "volume change from one of them is usually expected. That allowance "
+        "does not extend to workload service accounts or human credentials.",
         "",
         "Do not default to needs_review. If the activity fits the "
         "principal's ordinary job, answer benign_expected and say why. "
@@ -295,7 +333,25 @@ def unclassified(finding: dict, reason: str) -> dict:
         "triaged": False,
     }
 
-
+def hard_indicators(finding: dict) -> tuple[str, list[str]]:
+    """Return the assessment floor this finding cannot fall below, and why."""
+    text = (str(finding.get("detail", "")) + " " + str(finding.get("resource", ""))).lower()
+    try:
+        count = int(finding.get("count") or 0)
+    except (TypeError, ValueError):
+        count = 0
+    severe = [reason for needle, reason in NEVER_BENIGN if needle in text]
+    if severe:
+        return "likely_malicious", severe
+    review = [reason for needle, reason in NEEDS_HUMAN if needle in text]
+    if finding.get("public_addresses"):
+        review.append("api access from a public address")
+    destructive = finding.get("kind") in ("new_verb", "rare_verb_spike")
+    if destructive and any(v.startswith("delete") for v in _verbs(finding)) and count >= DESTRUCTIVE_DELETE_MIN:
+        review.append("bulk deletion of " + str(count) + " objects")
+    if review:
+        return "needs_review", review
+    return "", []
 def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> dict:
     """Turn a raw model reply into a verdict, or reject it.
 
@@ -328,7 +384,15 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
         confidence = "medium"
 
     rationale = clip(" ".join(str(document.get("rationale", "")).split()))
-
+    floor, reasons = hard_indicators(finding)
+    if floor == "likely_malicious" and assessment != "likely_malicious":
+        assessment = "likely_malicious"
+        confidence = "high"
+    elif floor == "needs_review" and assessment == "benign_expected":
+        assessment = "needs_review"
+        confidence = "medium"
+    if reasons:
+        rationale = clip("structural rule: " + "; ".join(reasons) + ". model said: " + rationale)
     entry = TECHNIQUES[identifier]
     return {
         "kind": finding.get("kind"),
