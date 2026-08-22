@@ -1,29 +1,43 @@
-# secrets — never let treasure leave the hold
+# Secrets. Never commit these.
 .env
+.env.*
+!.env.example
 *.pem
 *.key
-# python (kraken core)
+
+# Python
 __pycache__/
 *.pyc
 .venv/
 venv/
-# node (davy jones' locker)
+
+# Node
 node_modules/
 dist/
 .vite/
-# terraform (infra)
+
+# Terraform
 .terraform/
 *.tfstate
 *.tfstate.*
 *.tfvars
-# os / editor grime
+infra/*.tfplan
+
+# OS and editor files
 .DS_Store
 *.log
-
-# generated output (contains account ids, role arns and node ips)
-kraken/baseline*.json
-kraken/findings.json
-# generated artifacts
-vendor/
-infra/*.tfplan
 *.bak
+
+# Vendored Helm charts. Re-downloadable from upstream, so not worth committing.
+vendor/
+
+# Scratch output. These are the default --out filenames for the Hunter, so they
+# get overwritten constantly and contain account ids, role arns and node ips.
+kraken/baseline.json
+kraken/findings.json
+
+# Dated snapshots are deliberately NOT ignored. CloudWatch drops the audit logs
+# after seven days and every cluster they came from has been destroyed, so
+# kraken/baseline-day*.json, findings-day*.json and verdicts-day*.json are the
+# only surviving record of what those clusters actually did. They are evidence,
+# not build output, and they need to be committed without needing git add -f.

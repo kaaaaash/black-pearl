@@ -535,6 +535,15 @@ def print_report(
                 item["detail"]
             )
         )
+        verbs = item.get("verbs") or []
+
+        if verbs:
+            print(
+                "    verbs: {}".format(
+                    ", ".join(sorted(verbs))
+                )
+            )
+    
 
 
 def collect_window(
