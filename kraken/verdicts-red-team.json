@@ -1,0 +1,98 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding reports 3 events of pods/exec verbs (create, get) from a system:serviceaccount in kube-system, which is a routine infrastructure identity performing expected cluster maintenance tasks rather than an intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:serviceaccount:default:frontend is an infrastructure identity belonging to the cluster control plane, and control plane identities carry out routine cluster maintenance on their own schedule; a new verb from them is normally expected behaviour rather than intrusion, and the finding shows the...",
+    "triaged": true
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "system:serviceaccount:monitoring:metrics-exporter",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:serviceaccount:monitoring:metrics-exporter is a cluster control plane identity that routinely performs get and list operations on secrets across multiple namespaces as part of standard metrics collection; 312 events across 14 namespaces is consistent with its expected baseline scope rather than...",
+    "triaged": true
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "arn:aws:iam::974066991644:user/backup-operator",
+    "severity": "high",
+    "technique_id": "T1485",
+    "technique_name": "Data Destruction",
+    "tactic": "Impact",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is a backup-operator identity that routinely performs cluster maintenance, and 41 delete events across 6 namespaces in 4 minutes aligns with expected backup rotation or cleanup activity rather than an intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "technique_id": "T1485",
+    "technique_name": "Data Destruction",
+    "tactic": "Impact",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is a system:serviceaccount belonging to the cluster control plane, and the finding shows only 2 delete operations on validatingwebhookconfigurations and daemonsets/falco, which are routine maintenance actions expected from control plane identities rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_source_ip",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": "T1078.004",
+    "technique_name": "Valid Accounts: Cloud Accounts",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The finding shows 57 events from IP 203.0.113.77, a public address outside the cluster VPC, against a baseline of only 10.0.0.0/16, but the principal is a legitimate cloud identity (arn:aws:iam::974066991644:user/black-pearl-builder) performing expected create and get verbs, which aligns with normal builder...",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:assumed-role/DevOpsEngineer/alice",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal is a DevOpsEngineer role performing routine read-only enumeration of configmaps and pods in the default namespace, which aligns with standard cluster discovery tasks; 22 events of get/list/watch verbs from a known human identity in default namespace are expected operational activity, not intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "volume_spike",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The 4180 volume_spike events are 3.1x the baseline rate of 1340, and the principal system:kube-controller-manager is a cluster control plane identity that routinely performs get and update operations on volume leases in kube-system as part of normal cluster maintenance, making this expected behaviour rather than...",
+    "triaged": true
+  }
+]
