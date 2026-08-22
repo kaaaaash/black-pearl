@@ -1,0 +1,68 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "count": 3,
+    "verbs": ["create", "get"],
+    "detail": "not present in baseline, 3 events, resource pods/exec in namespace kube-system"
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "count": 1,
+    "verb": "create",
+    "verbs": ["create"],
+    "detail": "used 'create' 1 times, never seen in baseline, resource clusterrolebindings, granted cluster-admin to serviceaccount default:frontend"
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "system:serviceaccount:monitoring:metrics-exporter",
+    "severity": "high",
+    "count": 312,
+    "verbs": ["get", "list"],
+    "detail": "312 events against secrets across 14 namespaces, baseline maximum was 4 in namespace monitoring"
+  },
+  {
+    "kind": "rare_verb_spike",
+    "principal": "arn:aws:iam::974066991644:user/backup-operator",
+    "severity": "high",
+    "count": 41,
+    "verbs": ["delete", "deletecollection"],
+    "detail": "41 delete events against deployments and statefulsets across 6 namespaces in 4 minutes, baseline had 0 deletes"
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:serviceaccount:default:frontend",
+    "severity": "high",
+    "count": 2,
+    "verb": "delete",
+    "verbs": ["delete"],
+    "detail": "used 'delete' 2 times, never seen in baseline, resources validatingwebhookconfigurations and daemonsets/falco in namespace falco"
+  },
+  {
+    "kind": "new_source_ip",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "count": 57,
+    "verbs": ["create", "get"],
+    "detail": "57 events from 203.0.113.77, a public address outside the cluster VPC, baseline saw only 10.0.0.0/16"
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:assumed-role/DevOpsEngineer/alice",
+    "severity": "high",
+    "count": 22,
+    "verbs": ["get", "list", "watch"],
+    "detail": "not present in baseline, 22 events, read-only access to configmaps and pods in namespace default"
+  },
+  {
+    "kind": "volume_spike",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "count": 4180,
+    "verbs": ["get", "update"],
+    "detail": "4180 events, 3.1x the baseline rate of 1340, resource leases in namespace kube-system"
+  }
+]

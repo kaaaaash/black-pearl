@@ -1,0 +1,110 @@
+[
+  {
+    "kind": "unknown_principal",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "severity": "high",
+    "technique_id": "T1078.004",
+    "technique_name": "Valid Accounts: Cloud Accounts",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal is a known human builder identity with 48 events spanning all standard Kubernetes verbs (create, delete, get, list, update, watch), which matches expected application lifecycle activity rather than suspicious discovery or account manipulation.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:daemon-set-controller",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal system:serviceaccount:kube-system:daemon-set-controller is a cluster control plane identity that performs routine maintenance; 11 events with create and update verbs are expected infrastructure activity rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:root-ca-cert-publisher",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal system:serviceaccount:kube-system:root-ca-cert-publisher is a cluster control plane identity that performs routine certificate management; the single 'create' verb is expected infrastructure maintenance rather than intrusion, and the finding notes it is not present in baseline with only 1 event.",
+    "triaged": true
+  },
+  {
+    "kind": "unknown_principal",
+    "principal": "system:serviceaccount:kube-system:service-account-controller",
+    "severity": "high",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal system:serviceaccount:kube-system:service-account-controller is a cluster control plane identity that performs routine maintenance; the single 'create' verb event is not present in baseline and represents expected infrastructure activity rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:kube-controller-manager",
+    "severity": "medium",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:kube-controller-manager is a cluster control plane identity that routinely creates resources as part of normal maintenance, and the finding shows 5 'create' verbs never seen in baseline, which is expected behavior for this identity rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:kube-scheduler",
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal system:kube-scheduler is a control plane identity that routinely creates workloads as part of cluster scheduling operations; the finding shows 8 'create' verbs with no prior baseline, which aligns with expected scheduler behavior rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is a system:node identity belonging to the cluster control plane, and the activity involves the 'create' verb used 52 times, which is routine cluster maintenance behavior rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is a system:node identity performing routine cluster maintenance, and the finding shows 22 'get' operations never seen in baseline, which is expected behavior for control plane identities rather than intrusion.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "system:node:<node>",
+    "severity": "medium",
+    "technique_id": "T1613",
+    "technique_name": "Container and Resource Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "high",
+    "rationale": "The principal is a system:node identity performing routine cluster maintenance, and the finding shows 10 list operations, a new verb never seen in baseline, which is expected behavior for control plane identities rather than intrusion.",
+    "triaged": true
+  }
+]
