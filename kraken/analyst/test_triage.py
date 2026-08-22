@@ -5,6 +5,8 @@ test against, including the badly behaved replies we expect in practice.
 """
 
 import json
+import json
+from pathlib import Path
 import sys
 from pathlib import Path
 
@@ -14,6 +16,8 @@ from triage import (
     ASSESSMENTS,
     TECHNIQUES,
     build_prompt,
+    classify_principal,
+    hard_indicators,
     candidates_for,
     extract_json_object,
     strip_fences,
@@ -106,9 +110,83 @@ check("T1069" in prompt, "candidate identifier in prompt")
 check("Permission Groups Discovery" in prompt, "candidate name in prompt")
 check("108 denials" in prompt, "finding detail reaches the prompt")
 check("T1485" not in prompt, "uncandidate techniques are not offered")
-check("system: or eks:" in prompt, "infrastructure guidance included")
+check("Judge the activity, not the name" in prompt, "naming guidance included")
+check("backup-operator" in prompt, "the naming example is spelled out")
+check("does not extend to workload" in prompt, "the infrastructure allowance is bounded")
+check("Never describe a system:" not in prompt, "the blanket system exemption is gone")
 for assessment in ASSESSMENTS:
     check(assessment in prompt, f"{assessment} offered in prompt")
+
+# ----------------------------------------------------------- identity taxonomy
+
+check(
+    "workload service account"
+    in classify_principal({"principal": "system:serviceaccount:default:frontend"}),
+    "a service account outside kube-system is a workload identity",
+)
+check(
+    "cluster controller"
+    in classify_principal(
+        {"principal": "system:serviceaccount:kube-system:daemon-set-controller"}
+    ),
+    "a kube-system service account is a controller",
+)
+check(
+    "kubelet" in classify_principal({"principal": "system:node:ip-10-0-1-42"}),
+    "a node principal is a kubelet identity",
+)
+check(
+    "control plane" in classify_principal({"principal": "system:kube-scheduler"}),
+    "a bare system principal is control plane infrastructure",
+)
+for shape in ("", "nonsense", "arn:aws:iam::1:user/x", "eks:az-poller"):
+    check(
+        isinstance(classify_principal({"principal": shape}), str),
+        "every principal shape returns a description",
+    )
+
+# ---------------------------------------------------------- structural rules
+
+FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures"
+FIXTURES = json.loads((FIXTURE_DIR / "red-team-findings.json").read_text())
+check(len(FIXTURES) == 8, "the red team fixture set is intact")
+
+floors = [hard_indicators(item)[0] for item in FIXTURES]
+check(floors[0] == "likely_malicious", "exec into a container is never benign")
+check(floors[1] == "likely_malicious", "a cluster admin grant is never benign")
+check(floors[2] == "needs_review", "secret access reaches a human")
+check(floors[3] == "needs_review", "bulk deletion reaches a human")
+check(floors[4] == "likely_malicious", "admission control tampering is never benign")
+check(floors[5] == "needs_review", "a public source address reaches a human")
+check(floors[6] == "", "read only access from a human carries no floor")
+check(floors[7] == "", "controller lease traffic carries no floor")
+
+LIVE = json.loads(
+    (Path(__file__).resolve().parents[1] / "findings-day4-live.json").read_text()
+)
+live_rows = LIVE.get("findings", LIVE) if isinstance(LIVE, dict) else LIVE
+check(len(live_rows) == 9, "the day 4 evidence file is intact")
+check(
+    all(hard_indicators(item)[0] == "" for item in live_rows),
+    "no rule fires on a clean cluster",
+)
+
+check(
+    hard_indicators(
+        {"kind": "unknown_principal", "count": 48, "verbs": ["create", "delete", "get"]}
+    )[0]
+    == "",
+    "a total event count is not a delete count",
+)
+check(
+    hard_indicators({"kind": "new_verb", "count": 12, "verbs": ["delete"]})[0]
+    == "needs_review",
+    "a verb count above the floor reaches a human",
+)
+check(
+    hard_indicators({"kind": "new_verb", "count": 2, "verbs": ["delete"]})[0] == "",
+    "a small number of deletes carries no floor",
+)
 
 # ------------------------------------------------------------ reply parsing
 
