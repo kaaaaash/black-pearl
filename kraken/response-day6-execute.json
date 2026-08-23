@@ -1,0 +1,90 @@
+{
+  "chain": {
+    "broken_at": null,
+    "intact": true,
+    "note": "chain intact",
+    "rows_checked": 10
+  },
+  "decisions": [
+    {
+      "action": "label_pod_quarantined",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "name": "web-87d449f7d-w8sp9",
+        "namespace": "default",
+        "resource": "pods/exec",
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "planned",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "planned from finding evidence",
+      "target": "default/web-87d449f7d-w8sp9",
+      "technique_id": "T1609"
+    },
+    {
+      "action": "none",
+      "assessment": "needs_review",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment needs_review is not actionable",
+      "target": "none",
+      "technique_id": "T1098"
+    },
+    {
+      "action": "none",
+      "assessment": "benign_expected",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_verb",
+      "mode": "execute",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment benign_expected is not actionable",
+      "target": "none",
+      "technique_id": "T1610"
+    },
+    {
+      "action": "none",
+      "assessment": "benign_expected",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_verb",
+      "mode": "execute",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment benign_expected is not actionable",
+      "target": "none",
+      "technique_id": "T1069"
+    }
+  ],
+  "mode": "execute",
+  "results": [
+    {
+      "action": "label_pod_quarantined",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "command": "kubectl label pod web-87d449f7d-w8sp9 -n default quarantine=true --overwrite",
+        "name": "web-87d449f7d-w8sp9",
+        "namespace": "default",
+        "resource": "pods/exec",
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "succeeded",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "pod/web-87d449f7d-w8sp9 labeled",
+      "target": "default/web-87d449f7d-w8sp9",
+      "technique_id": "T1609"
+    }
+  ],
+  "run_id": "547c4370-8567-4dd6-a036-06e9a1e1c817"
+}

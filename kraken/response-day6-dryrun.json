@@ -1,0 +1,70 @@
+{
+  "chain": {
+    "broken_at": null,
+    "intact": true,
+    "note": "chain intact",
+    "rows_checked": 5
+  },
+  "decisions": [
+    {
+      "action": "label_pod_quarantined",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "name": "web-87d449f7d-w8sp9",
+        "namespace": "default",
+        "resource": "pods/exec",
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "dry_run",
+      "outcome": "planned",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "planned from finding evidence",
+      "target": "default/web-87d449f7d-w8sp9",
+      "technique_id": "T1609"
+    },
+    {
+      "action": "none",
+      "assessment": "needs_review",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_resource",
+      "mode": "dry_run",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment needs_review is not actionable",
+      "target": "none",
+      "technique_id": "T1098"
+    },
+    {
+      "action": "none",
+      "assessment": "benign_expected",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_verb",
+      "mode": "dry_run",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment benign_expected is not actionable",
+      "target": "none",
+      "technique_id": "T1610"
+    },
+    {
+      "action": "none",
+      "assessment": "benign_expected",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_verb",
+      "mode": "dry_run",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment benign_expected is not actionable",
+      "target": "none",
+      "technique_id": "T1069"
+    }
+  ],
+  "mode": "dry_run",
+  "results": [],
+  "run_id": "ebc67edd-50a7-4ec2-8b55-c64896873c57"
+}

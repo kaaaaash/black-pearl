@@ -1,0 +1,62 @@
+[
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": "pods/exec",
+    "objects": [
+      "default/web-87d449f7d-w8sp9"
+    ],
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "Execution",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: command execution inside a running container. model said: The principal is a human builder credential, and the finding records 1 create/get/list operation on pods/exec, a verb consistent with routine container administration tasks rather than discovery or privilege escalation.",
+    "triaged": true
+  },
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+    "objects": [
+      "cluster-scoped/demo-escalate"
+    ],
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rationale": "structural rule: cluster wide permission change; permission change. model said: The finding shows 2 creates of clusterrolebindings by a human user principal, which is a direct match to T1098 Account Manipulation, but the activity is benign because the principal is a human user and the verbs (create, get, list) are...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": null,
+    "objects": [],
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The finding shows a new 'create' verb used 1 time by a builder credential outside the cluster, which is consistent with a developer creating workloads, and no baseline history exists to flag this as anomalous for this identity.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": null,
+    "objects": [],
+    "severity": "medium",
+    "technique_id": "T1069",
+    "technique_name": "Permission Groups Discovery",
+    "tactic": "Discovery",
+    "assessment": "benign_expected",
+    "confidence": "medium",
+    "rationale": "The principal 'black-pearl-builder' performed 3 'get' operations, a verb commonly used for routine application tasks like reading configmaps or secrets, and this activity was never seen in the baseline, indicating it is expected for this credential's role rather than discovery or enumeration.",
+    "triaged": true
+  }
+]
