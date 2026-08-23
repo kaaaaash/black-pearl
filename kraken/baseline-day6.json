@@ -1,0 +1,1924 @@
+{
+  "distinct_principals": 33,
+  "events_counted": 66200,
+  "events_read": 70752,
+  "generated_at": "2026-08-23T12:30:28.388936+00:00",
+  "principals": [
+    {
+      "count": 10521,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 10521
+      },
+      "objects": {},
+      "principal": "system:anonymous",
+      "resources": {
+        "nonresource:/healthz": 7477,
+        "nonresource:/livez": 1522,
+        "nonresource:/readyz": 1522
+      },
+      "response_codes": {
+        "200": 10521
+      },
+      "source_ips": {
+        "127.0.0.1": 6088,
+        "172.16.0.249": 2213,
+        "172.16.67.195": 2220
+      },
+      "top_resources": {
+        "nonresource:/healthz": 7477,
+        "nonresource:/livez": 1522,
+        "nonresource:/readyz": 1522
+      },
+      "user_agents": {
+        "ELB-HealthChecker": 4433,
+        "Go-http-client": 6088
+      },
+      "verbs": {
+        "get": 10521
+      }
+    },
+    {
+      "count": 7369,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 1088,
+        "kube-system": 6281
+      },
+      "objects": {
+        "serviceaccounts/token|kube-system/generic-garbage-collector": 3,
+        "serviceaccounts/token|kube-system/legacy-service-account-token-cleaner": 1,
+        "serviceaccounts/token|kube-system/namespace-controller": 1,
+        "serviceaccounts/token|kube-system/node-controller": 1,
+        "serviceaccounts/token|kube-system/resourcequota-controller": 3,
+        "serviceaccounts/token|kube-system/service-cidrs-controller": 1,
+        "serviceaccounts|kube-system/attachdetach-controller": 1,
+        "serviceaccounts|kube-system/certificate-controller": 2,
+        "serviceaccounts|kube-system/clusterrole-aggregation-controller": 1,
+        "serviceaccounts|kube-system/cronjob-controller": 1,
+        "serviceaccounts|kube-system/daemon-set-controller": 1,
+        "serviceaccounts|kube-system/deployment-controller": 1,
+        "serviceaccounts|kube-system/disruption-controller": 2,
+        "serviceaccounts|kube-system/endpoint-controller": 1,
+        "serviceaccounts|kube-system/endpointslice-controller": 1,
+        "serviceaccounts|kube-system/endpointslicemirroring-controller": 1,
+        "serviceaccounts|kube-system/ephemeral-volume-controller": 1,
+        "serviceaccounts|kube-system/expand-controller": 1,
+        "serviceaccounts|kube-system/generic-garbage-collector": 6,
+        "serviceaccounts|kube-system/horizontal-pod-autoscaler": 4,
+        "serviceaccounts|kube-system/job-controller": 1,
+        "serviceaccounts|kube-system/legacy-service-account-token-cleaner": 2,
+        "serviceaccounts|kube-system/namespace-controller": 2,
+        "serviceaccounts|kube-system/node-controller": 3,
+        "serviceaccounts|kube-system/persistent-volume-binder": 1,
+        "serviceaccounts|kube-system/pod-garbage-collector": 1,
+        "serviceaccounts|kube-system/pv-protection-controller": 1,
+        "serviceaccounts|kube-system/pvc-protection-controller": 1,
+        "serviceaccounts|kube-system/replicaset-controller": 1,
+        "serviceaccounts|kube-system/replication-controller": 1,
+        "serviceaccounts|kube-system/resource-claim-controller": 1,
+        "serviceaccounts|kube-system/resourcequota-controller": 5,
+        "serviceaccounts|kube-system/root-ca-cert-publisher": 1,
+        "serviceaccounts|kube-system/service-account-controller": 1,
+        "serviceaccounts|kube-system/service-cidrs-controller": 2,
+        "serviceaccounts|kube-system/statefulset-controller": 1,
+        "serviceaccounts|kube-system/ttl-after-finished-controller": 1,
+        "serviceaccounts|kube-system/ttl-controller": 1,
+        "serviceaccounts|kube-system/validatingadmissionpolicy-status-controller": 2,
+        "serviceaccounts|kube-system/volumeattributesclass-protection-controller": 1
+      },
+      "principal": "system:kube-controller-manager",
+      "resources": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations": 18,
+        "admissionregistration.k8s.io/validatingadmissionpolicies": 17,
+        "admissionregistration.k8s.io/validatingadmissionpolicybindings": 18,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations": 17,
+        "apiextensions.k8s.io/customresourcedefinitions": 17,
+        "apiregistration.k8s.io/apiservices": 19,
+        "apps/controllerrevisions": 15,
+        "apps/daemonsets": 18,
+        "apps/deployments": 17,
+        "apps/replicasets": 18,
+        "apps/statefulsets": 18,
+        "autoscaling/horizontalpodautoscalers": 16,
+        "batch/cronjobs": 16,
+        "batch/jobs": 18,
+        "certificates.k8s.io/certificatesigningrequests": 17,
+        "configmaps": 138,
+        "coordination.k8s.io/leases": 6114,
+        "crd.k8s.amazonaws.com/eniconfigs": 19,
+        "discovery.k8s.io/endpointslices": 17,
+        "endpoints": 16,
+        "events": 1,
+        "flowcontrol.apiserver.k8s.io/flowschemas": 18,
+        "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 19,
+        "limitranges": 16,
+        "namespaces": 18,
+        "networking.k8s.aws/applicationnetworkpolicies": 18,
+        "networking.k8s.aws/clusternetworkpolicies": 18,
+        "networking.k8s.aws/clusterpolicyendpoints": 18,
+        "networking.k8s.aws/policyendpoints": 16,
+        "networking.k8s.io/ingressclasses": 17,
+        "networking.k8s.io/ingresses": 19,
+        "networking.k8s.io/ipaddresses": 19,
+        "networking.k8s.io/networkpolicies": 18,
+        "networking.k8s.io/servicecidrs": 18,
+        "node.k8s.io/runtimeclasses": 16,
+        "nodes": 17,
+        "nonresource:/api": 1,
+        "nonresource:/apis": 1,
+        "nonresource:/healthz": 1,
+        "persistentvolumeclaims": 18,
+        "persistentvolumes": 18,
+        "pods": 17,
+        "podtemplates": 18,
+        "policy/poddisruptionbudgets": 17,
+        "rbac.authorization.k8s.io/clusterrolebindings": 17,
+        "rbac.authorization.k8s.io/clusterroles": 16,
+        "rbac.authorization.k8s.io/rolebindings": 18,
+        "rbac.authorization.k8s.io/roles": 17,
+        "replicationcontrollers": 17,
+        "resource.k8s.io/deviceclasses": 18,
+        "resource.k8s.io/resourceclaims": 17,
+        "resource.k8s.io/resourceclaimtemplates": 18,
+        "resource.k8s.io/resourceslices": 18,
+        "resourcequotas": 17,
+        "scheduling.k8s.io/priorityclasses": 18,
+        "secrets": 17,
+        "serviceaccounts": 72,
+        "serviceaccounts/token": 10,
+        "services": 18,
+        "storage.k8s.io/csidrivers": 17,
+        "storage.k8s.io/csinodes": 17,
+        "storage.k8s.io/csistoragecapacities": 18,
+        "storage.k8s.io/storageclasses": 17,
+        "storage.k8s.io/volumeattachments": 19,
+        "storage.k8s.io/volumeattributesclasses": 18,
+        "vpcresources.k8s.aws/cninodes": 18,
+        "vpcresources.k8s.aws/securitygrouppolicies": 17
+      },
+      "response_codes": {
+        "200": 7358,
+        "201": 11
+      },
+      "source_ips": {
+        "172.16.103.221": 1693,
+        "172.16.109.187": 1452,
+        "172.16.45.144": 3471,
+        "172.16.45.185": 753
+      },
+      "top_resources": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations": 18,
+        "admissionregistration.k8s.io/validatingadmissionpolicies": 17,
+        "admissionregistration.k8s.io/validatingadmissionpolicybindings": 18,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations": 17,
+        "apiextensions.k8s.io/customresourcedefinitions": 17,
+        "apiregistration.k8s.io/apiservices": 19,
+        "apps/controllerrevisions": 15,
+        "apps/daemonsets": 18,
+        "apps/deployments": 17,
+        "apps/replicasets": 18,
+        "apps/statefulsets": 18,
+        "autoscaling/horizontalpodautoscalers": 16,
+        "batch/cronjobs": 16,
+        "batch/jobs": 18,
+        "certificates.k8s.io/certificatesigningrequests": 17,
+        "configmaps": 138,
+        "coordination.k8s.io/leases": 6114,
+        "crd.k8s.amazonaws.com/eniconfigs": 19,
+        "discovery.k8s.io/endpointslices": 17,
+        "endpoints": 16,
+        "events": 1,
+        "flowcontrol.apiserver.k8s.io/flowschemas": 18,
+        "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 19,
+        "limitranges": 16,
+        "namespaces": 18,
+        "networking.k8s.aws/applicationnetworkpolicies": 18,
+        "networking.k8s.aws/clusternetworkpolicies": 18,
+        "networking.k8s.aws/clusterpolicyendpoints": 18,
+        "networking.k8s.aws/policyendpoints": 16,
+        "networking.k8s.io/ingressclasses": 17,
+        "networking.k8s.io/ingresses": 19,
+        "networking.k8s.io/ipaddresses": 19,
+        "networking.k8s.io/networkpolicies": 18,
+        "networking.k8s.io/servicecidrs": 18,
+        "node.k8s.io/runtimeclasses": 16,
+        "nodes": 17,
+        "nonresource:/api": 1,
+        "nonresource:/apis": 1,
+        "nonresource:/healthz": 1,
+        "persistentvolumeclaims": 18,
+        "persistentvolumes": 18,
+        "pods": 17,
+        "podtemplates": 18,
+        "policy/poddisruptionbudgets": 17,
+        "rbac.authorization.k8s.io/clusterrolebindings": 17,
+        "rbac.authorization.k8s.io/clusterroles": 16,
+        "rbac.authorization.k8s.io/rolebindings": 18,
+        "rbac.authorization.k8s.io/roles": 17,
+        "replicationcontrollers": 17,
+        "resource.k8s.io/deviceclasses": 18,
+        "resource.k8s.io/resourceclaims": 17,
+        "resource.k8s.io/resourceclaimtemplates": 18,
+        "resource.k8s.io/resourceslices": 18,
+        "resourcequotas": 17,
+        "scheduling.k8s.io/priorityclasses": 18,
+        "secrets": 17,
+        "serviceaccounts": 72,
+        "serviceaccounts/token": 10,
+        "services": 18,
+        "storage.k8s.io/csidrivers": 17,
+        "storage.k8s.io/csinodes": 17,
+        "storage.k8s.io/csistoragecapacities": 18,
+        "storage.k8s.io/storageclasses": 17,
+        "storage.k8s.io/volumeattachments": 19,
+        "storage.k8s.io/volumeattributesclasses": 18,
+        "vpcresources.k8s.aws/cninodes": 18,
+        "vpcresources.k8s.aws/securitygrouppolicies": 17
+      },
+      "user_agents": {
+        "kube-controller-manager": 7369
+      },
+      "verbs": {
+        "create": 11,
+        "get": 2580,
+        "list": 68,
+        "update": 3578,
+        "watch": 1132
+      }
+    },
+    {
+      "count": 6771,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 662,
+        "kube-system": 6109
+      },
+      "objects": {},
+      "principal": "system:kube-scheduler",
+      "resources": {
+        "apps/replicasets": 36,
+        "apps/statefulsets": 38,
+        "configmaps": 36,
+        "coordination.k8s.io/leases": 6072,
+        "events": 1,
+        "namespaces": 38,
+        "nodes": 38,
+        "persistentvolumeclaims": 36,
+        "persistentvolumes": 38,
+        "pods": 35,
+        "policy/poddisruptionbudgets": 37,
+        "replicationcontrollers": 36,
+        "resource.k8s.io/deviceclasses": 38,
+        "resource.k8s.io/resourceclaims": 35,
+        "resource.k8s.io/resourceslices": 38,
+        "services": 35,
+        "storage.k8s.io/csidrivers": 36,
+        "storage.k8s.io/csinodes": 38,
+        "storage.k8s.io/csistoragecapacities": 36,
+        "storage.k8s.io/storageclasses": 38,
+        "storage.k8s.io/volumeattachments": 36
+      },
+      "response_codes": {
+        "200": 6768,
+        "201": 1,
+        "403": 2
+      },
+      "source_ips": {
+        "172.16.103.221": 1884,
+        "172.16.109.187": 1184,
+        "172.16.45.144": 2868,
+        "172.16.45.185": 835
+      },
+      "top_resources": {
+        "apps/replicasets": 36,
+        "apps/statefulsets": 38,
+        "configmaps": 36,
+        "coordination.k8s.io/leases": 6072,
+        "events": 1,
+        "namespaces": 38,
+        "nodes": 38,
+        "persistentvolumeclaims": 36,
+        "persistentvolumes": 38,
+        "pods": 35,
+        "policy/poddisruptionbudgets": 37,
+        "replicationcontrollers": 36,
+        "resource.k8s.io/deviceclasses": 38,
+        "resource.k8s.io/resourceclaims": 35,
+        "resource.k8s.io/resourceslices": 38,
+        "services": 35,
+        "storage.k8s.io/csidrivers": 36,
+        "storage.k8s.io/csinodes": 38,
+        "storage.k8s.io/csistoragecapacities": 36,
+        "storage.k8s.io/storageclasses": 38,
+        "storage.k8s.io/volumeattachments": 36
+      },
+      "user_agents": {
+        "kube-scheduler": 6771
+      },
+      "verbs": {
+        "create": 1,
+        "get": 2495,
+        "list": 40,
+        "update": 3577,
+        "watch": 658
+      }
+    },
+    {
+      "count": 6498,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 3622,
+        "default": 506,
+        "kube-system": 2370
+      },
+      "objects": {},
+      "principal": "eks:k8s-metrics",
+      "resources": {
+        "apps/daemonsets": 332,
+        "apps/deployments": 37,
+        "configmaps": 506,
+        "coordination.k8s.io/leases": 1522,
+        "endpoints": 506,
+        "nodes": 38,
+        "nonresource:/debug/api_priority_and_fairness": 2,
+        "nonresource:/metrics": 3041,
+        "nonresource:/metrics/slis": 506,
+        "services": 8
+      },
+      "response_codes": {
+        "200": 6494,
+        "404": 4
+      },
+      "source_ips": {
+        "172.16.103.221": 2322,
+        "172.16.109.187": 1018,
+        "172.16.45.144": 2138,
+        "172.16.45.185": 1020
+      },
+      "top_resources": {
+        "apps/daemonsets": 332,
+        "apps/deployments": 37,
+        "configmaps": 506,
+        "coordination.k8s.io/leases": 1522,
+        "endpoints": 506,
+        "nodes": 38,
+        "nonresource:/debug/api_priority_and_fairness": 2,
+        "nonresource:/metrics": 3041,
+        "nonresource:/metrics/slis": 506,
+        "services": 8
+      },
+      "user_agents": {
+        "eks-k8s-metrics": 6498
+      },
+      "verbs": {
+        "get": 4903,
+        "list": 1526,
+        "watch": 69
+      }
+    },
+    {
+      "count": 6435,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 1744,
+        "default": 3054,
+        "kube-public": 4,
+        "kube-system": 1633
+      },
+      "objects": {
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/cluster-admin": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:basic-user": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:attachdetach-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:certificate-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:clusterrole-aggregation-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:cronjob-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:daemon-set-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:deployment-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:disruption-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:endpoint-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:endpointslice-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:endpointslicemirroring-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:ephemeral-volume-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:expand-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:generic-garbage-collector": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:horizontal-pod-autoscaler": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:job-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:legacy-service-account-token-cleaner": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:namespace-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:node-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:persistent-volume-binder": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:pod-garbage-collector": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:pv-protection-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:pvc-protection-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:replicaset-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:replication-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:resource-claim-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:resourcequota-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:root-ca-cert-publisher": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:route-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:selinux-warning-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:service-account-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:service-cidrs-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:service-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:statefulset-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:ttl-after-finished-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:ttl-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:validatingadmissionpolicy-status-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:controller:volumeattributesclass-protection-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:discovery": 4,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:kube-controller-manager": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:kube-dns": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:kube-scheduler": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:monitoring": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:node": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:node-proxier": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:public-info-viewer": 4,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:service-account-issuer-discovery": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/system:volume-scheduler": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/admin": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/cluster-admin": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/edit": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:aggregate-to-admin": 4,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:aggregate-to-edit": 4,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:aggregate-to-view": 4,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:auth-delegator": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:basic-user": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:certificates.k8s.io:certificatesigningrequests:nodeclient": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:certificates.k8s.io:certificatesigningrequests:selfnodeclient": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:certificates.k8s.io:kube-apiserver-client-approver": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:certificates.k8s.io:kube-apiserver-client-kubelet-approver": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:certificates.k8s.io:kubelet-serving-approver": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:certificates.k8s.io:legacy-unknown-approver": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:attachdetach-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:certificate-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:clusterrole-aggregation-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:cronjob-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:daemon-set-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:deployment-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:disruption-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:endpoint-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:endpointslice-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:endpointslicemirroring-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:ephemeral-volume-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:expand-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:generic-garbage-collector": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:horizontal-pod-autoscaler": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:job-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:legacy-service-account-token-cleaner": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:namespace-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:node-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:persistent-volume-binder": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:pod-garbage-collector": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:pv-protection-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:pvc-protection-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:replicaset-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:replication-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:resource-claim-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:resourcequota-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:root-ca-cert-publisher": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:route-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:selinux-warning-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:service-account-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:service-cidrs-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:service-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:statefulset-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:ttl-after-finished-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:ttl-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:validatingadmissionpolicy-status-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:controller:volumeattributesclass-protection-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:discovery": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:heapster": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:kube-aggregator": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:kube-controller-manager": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:kube-dns": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:kube-scheduler": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:kubelet-api-admin": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:monitoring": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:node": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:node-bootstrapper": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:node-problem-detector": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:node-proxier": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:persistent-volume-provisioner": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:public-info-viewer": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:service-account-issuer-discovery": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/system:volume-scheduler": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/view": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-public/system:controller:bootstrap-signer": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/system::extension-apiserver-authentication-reader": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/system::leader-locking-kube-controller-manager": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/system::leader-locking-kube-scheduler": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/system:controller:bootstrap-signer": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/system:controller:cloud-provider": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/system:controller:token-cleaner": 2,
+        "rbac.authorization.k8s.io/roles|kube-public/system:controller:bootstrap-signer": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/extension-apiserver-authentication-reader": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/system::leader-locking-kube-controller-manager": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/system::leader-locking-kube-scheduler": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/system:controller:bootstrap-signer": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/system:controller:cloud-provider": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/system:controller:token-cleaner": 2
+      },
+      "principal": "system:apiserver",
+      "resources": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations": 35,
+        "admissionregistration.k8s.io/validatingadmissionpolicies": 37,
+        "admissionregistration.k8s.io/validatingadmissionpolicybindings": 37,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations": 38,
+        "apiextensions.k8s.io/customresourcedefinitions": 39,
+        "apiregistration.k8s.io/apiservices": 38,
+        "configmaps": 79,
+        "coordination.k8s.io/leases": 1530,
+        "discovery.k8s.io/endpointslices": 1527,
+        "endpoints": 1563,
+        "flowcontrol.apiserver.k8s.io/flowschemas": 38,
+        "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 37,
+        "limitranges": 37,
+        "namespaces": 36,
+        "networking.k8s.io/ingressclasses": 37,
+        "networking.k8s.io/ipaddresses": 38,
+        "networking.k8s.io/servicecidrs": 72,
+        "node.k8s.io/runtimeclasses": 36,
+        "nodes": 34,
+        "nonresource:/metrics": 168,
+        "nonresource:/readyz": 31,
+        "persistentvolumeclaims": 34,
+        "persistentvolumes": 35,
+        "pods": 38,
+        "rbac.authorization.k8s.io/clusterrolebindings": 141,
+        "rbac.authorization.k8s.io/clusterroles": 179,
+        "rbac.authorization.k8s.io/rolebindings": 51,
+        "rbac.authorization.k8s.io/roles": 52,
+        "resource.k8s.io/resourceslices": 38,
+        "resourcequotas": 36,
+        "scheduling.k8s.io/priorityclasses": 40,
+        "secrets": 36,
+        "serviceaccounts": 38,
+        "services": 120,
+        "storage.k8s.io/csidrivers": 36,
+        "storage.k8s.io/storageclasses": 37,
+        "storage.k8s.io/volumeattachments": 37
+      },
+      "response_codes": {
+        "200": 6402,
+        "201": 2,
+        "404": 2,
+        "500": 29
+      },
+      "source_ips": {
+        "::1": 6435
+      },
+      "top_resources": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations": 35,
+        "admissionregistration.k8s.io/validatingadmissionpolicies": 37,
+        "admissionregistration.k8s.io/validatingadmissionpolicybindings": 37,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations": 38,
+        "apiextensions.k8s.io/customresourcedefinitions": 39,
+        "apiregistration.k8s.io/apiservices": 38,
+        "configmaps": 79,
+        "coordination.k8s.io/leases": 1530,
+        "discovery.k8s.io/endpointslices": 1527,
+        "endpoints": 1563,
+        "flowcontrol.apiserver.k8s.io/flowschemas": 38,
+        "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 37,
+        "limitranges": 37,
+        "namespaces": 36,
+        "networking.k8s.io/ingressclasses": 37,
+        "networking.k8s.io/ipaddresses": 38,
+        "networking.k8s.io/servicecidrs": 72,
+        "node.k8s.io/runtimeclasses": 36,
+        "nodes": 34,
+        "nonresource:/metrics": 168,
+        "nonresource:/readyz": 31,
+        "persistentvolumeclaims": 34,
+        "persistentvolumes": 35,
+        "pods": 38,
+        "rbac.authorization.k8s.io/clusterrolebindings": 141,
+        "rbac.authorization.k8s.io/clusterroles": 179,
+        "rbac.authorization.k8s.io/rolebindings": 51,
+        "rbac.authorization.k8s.io/roles": 52,
+        "resource.k8s.io/resourceslices": 38,
+        "resourcequotas": 36,
+        "scheduling.k8s.io/priorityclasses": 40,
+        "secrets": 36,
+        "serviceaccounts": 38,
+        "services": 120,
+        "storage.k8s.io/csidrivers": 36,
+        "storage.k8s.io/storageclasses": 37,
+        "storage.k8s.io/volumeattachments": 37
+      },
+      "user_agents": {
+        "kube-apiserver": 6435
+      },
+      "verbs": {
+        "create": 2,
+        "get": 3523,
+        "list": 161,
+        "update": 1499,
+        "watch": 1250
+      }
+    },
+    {
+      "count": 6122,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 40,
+        "kube-system": 6082
+      },
+      "objects": {
+        "serviceaccounts/token|kube-system/aws-cloud-provider": 2,
+        "serviceaccounts|kube-system/aws-cloud-provider": 4,
+        "serviceaccounts|kube-system/node-controller": 4,
+        "serviceaccounts|kube-system/service-controller": 2,
+        "serviceaccounts|kube-system/tagging-controller": 2
+      },
+      "principal": "eks:cloud-controller-manager",
+      "resources": {
+        "coordination.k8s.io/leases": 6066,
+        "events": 2,
+        "nodes": 17,
+        "nonresource:/healthz": 4,
+        "serviceaccounts": 12,
+        "serviceaccounts/token": 2,
+        "services": 19
+      },
+      "response_codes": {
+        "200": 6118,
+        "201": 4
+      },
+      "source_ips": {
+        "172.16.103.221": 1667,
+        "172.16.109.187": 714,
+        "172.16.45.144": 2652,
+        "172.16.45.185": 1089
+      },
+      "top_resources": {
+        "coordination.k8s.io/leases": 6066,
+        "events": 2,
+        "nodes": 17,
+        "nonresource:/healthz": 4,
+        "serviceaccounts": 12,
+        "serviceaccounts/token": 2,
+        "services": 19
+      },
+      "user_agents": {
+        "aws-cloud-controller-manager": 6122
+      },
+      "verbs": {
+        "create": 4,
+        "get": 2512,
+        "list": 4,
+        "update": 3570,
+        "watch": 32
+      }
+    },
+    {
+      "count": 4114,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 4076,
+        "kube-system": 38
+      },
+      "objects": {},
+      "principal": "eks:network-policy-controller",
+      "resources": {
+        "apiextensions.k8s.io/customresourcedefinitions": 4072,
+        "configmaps": 38,
+        "nonresource:/api": 2,
+        "nonresource:/apis": 2
+      },
+      "response_codes": {
+        "200": 4113,
+        "403": 1
+      },
+      "source_ips": {
+        "172.16.103.221": 1430,
+        "172.16.109.187": 632,
+        "172.16.45.144": 1421,
+        "172.16.45.185": 631
+      },
+      "top_resources": {
+        "apiextensions.k8s.io/customresourcedefinitions": 4072,
+        "configmaps": 38,
+        "nonresource:/api": 2,
+        "nonresource:/apis": 2
+      },
+      "user_agents": {
+        "controller": 4114
+      },
+      "verbs": {
+        "get": 4076,
+        "list": 3,
+        "watch": 35
+      }
+    },
+    {
+      "count": 3881,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 6,
+        "kube-system": 3875
+      },
+      "objects": {},
+      "principal": "eks:coredns-autoscaler",
+      "resources": {
+        "coordination.k8s.io/leases": 3874,
+        "events": 1,
+        "nonresource:/api": 2,
+        "nonresource:/api/v1": 2,
+        "nonresource:/apis": 2
+      },
+      "response_codes": {
+        "200": 3880,
+        "201": 1
+      },
+      "source_ips": {
+        "172.16.103.221": 665,
+        "172.16.109.187": 293,
+        "172.16.45.144": 2108,
+        "172.16.45.185": 815
+      },
+      "top_resources": {
+        "coordination.k8s.io/leases": 3874,
+        "events": 1,
+        "nonresource:/api": 2,
+        "nonresource:/api/v1": 2,
+        "nonresource:/apis": 2
+      },
+      "user_agents": {
+        "controller": 3881
+      },
+      "verbs": {
+        "create": 1,
+        "get": 2449,
+        "update": 1431
+      }
+    },
+    {
+      "count": 2667,
+      "infra": true,
+      "namespaces": {
+        "default": 127,
+        "eks-network-operator": 127,
+        "eks-node-operator": 127,
+        "eks-storage-operator": 127,
+        "kube-system": 2159
+      },
+      "objects": {},
+      "principal": "eks:az-poller",
+      "resources": {
+        "coordination.k8s.io/leases": 2540,
+        "endpoints": 127
+      },
+      "response_codes": {
+        "200": 1016,
+        "403": 381,
+        "404": 1270
+      },
+      "source_ips": {
+        "172.16.103.221": 945,
+        "172.16.109.187": 399,
+        "172.16.45.144": 924,
+        "172.16.45.185": 399
+      },
+      "top_resources": {
+        "coordination.k8s.io/leases": 2540,
+        "endpoints": 127
+      },
+      "user_agents": {
+        "eks-az-poller": 2667
+      },
+      "verbs": {
+        "get": 2667
+      }
+    },
+    {
+      "count": 2571,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 80,
+        "kube-system": 2491
+      },
+      "objects": {},
+      "principal": "eks:vpc-resource-controller",
+      "resources": {
+        "apps/deployments": 16,
+        "configmaps": 36,
+        "coordination.k8s.io/leases": 2438,
+        "events": 1,
+        "nodes": 17,
+        "nonresource:/api": 2,
+        "nonresource:/apis": 2,
+        "pods": 18,
+        "serviceaccounts": 13,
+        "vpcresources.k8s.aws/cninodes": 16,
+        "vpcresources.k8s.aws/securitygrouppolicies": 12
+      },
+      "response_codes": {
+        "200": 2570,
+        "201": 1
+      },
+      "source_ips": {
+        "172.16.103.221": 670,
+        "172.16.109.187": 297,
+        "172.16.45.144": 1142,
+        "172.16.45.185": 462
+      },
+      "top_resources": {
+        "apps/deployments": 16,
+        "configmaps": 36,
+        "coordination.k8s.io/leases": 2438,
+        "events": 1,
+        "nodes": 17,
+        "nonresource:/api": 2,
+        "nonresource:/apis": 2,
+        "pods": 18,
+        "serviceaccounts": 13,
+        "vpcresources.k8s.aws/cninodes": 16,
+        "vpcresources.k8s.aws/securitygrouppolicies": 12
+      },
+      "user_agents": {
+        "amazon-vpc-resource-controller-k8s": 133,
+        "controller": 2438
+      },
+      "verbs": {
+        "create": 1,
+        "get": 1009,
+        "list": 6,
+        "update": 1433,
+        "watch": 122
+      }
+    },
+    {
+      "count": 2494,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 55,
+        "kube-system": 2439
+      },
+      "objects": {},
+      "principal": "eks:certificate-controller",
+      "resources": {
+        "certificates.k8s.io/certificatesigningrequests": 36,
+        "coordination.k8s.io/leases": 2438,
+        "events": 1,
+        "nodes": 19
+      },
+      "response_codes": {
+        "200": 2490,
+        "201": 1,
+        "422": 3
+      },
+      "source_ips": {
+        "172.16.103.221": 661,
+        "172.16.109.187": 291,
+        "172.16.45.144": 1091,
+        "172.16.45.185": 451
+      },
+      "top_resources": {
+        "certificates.k8s.io/certificatesigningrequests": 36,
+        "coordination.k8s.io/leases": 2438,
+        "events": 1,
+        "nodes": 19
+      },
+      "user_agents": {
+        "eks-certificates-controller": 2494
+      },
+      "verbs": {
+        "create": 1,
+        "get": 1006,
+        "list": 3,
+        "update": 1432,
+        "watch": 52
+      }
+    },
+    {
+      "count": 1208,
+      "infra": false,
+      "namespaces": {
+        "cluster-scoped": 483,
+        "default": 483,
+        "staging": 242
+      },
+      "objects": {},
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "resources": {
+        "apps/deployments": 241,
+        "configmaps": 242,
+        "events": 242,
+        "nodes": 1,
+        "pods": 242,
+        "services": 240
+      },
+      "response_codes": {
+        "200": 1208
+      },
+      "source_ips": {
+        "110.225.44.166": 1208
+      },
+      "top_resources": {
+        "apps/deployments": 241,
+        "configmaps": 242,
+        "events": 242,
+        "nodes": 1,
+        "pods": 242,
+        "services": 240
+      },
+      "user_agents": {
+        "kubectl": 1208
+      },
+      "verbs": {
+        "list": 1208
+      }
+    },
+    {
+      "count": 990,
+      "infra": true,
+      "namespaces": {
+        "kube-system": 990
+      },
+      "objects": {},
+      "principal": "eks:kms-storage-migrator",
+      "resources": {
+        "coordination.k8s.io/leases": 990
+      },
+      "response_codes": {
+        "200": 990
+      },
+      "source_ips": {
+        "172.16.103.221": 162,
+        "172.16.109.187": 48,
+        "172.16.45.144": 616,
+        "172.16.45.185": 164
+      },
+      "top_resources": {
+        "coordination.k8s.io/leases": 990
+      },
+      "user_agents": {
+        "eks-kms-storage-migrator": 990
+      },
+      "verbs": {
+        "get": 657,
+        "update": 333
+      }
+    },
+    {
+      "count": 845,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 107,
+        "falco": 11,
+        "kube-node-lease": 704,
+        "kube-system": 18,
+        "staging": 5
+      },
+      "objects": {
+        "serviceaccounts/token|falco/falco": 2,
+        "serviceaccounts/token|kube-system/aws-node": 2,
+        "serviceaccounts/token|kube-system/coredns": 2,
+        "serviceaccounts/token|kube-system/kube-proxy": 2,
+        "serviceaccounts/token|staging/default": 2
+      },
+      "principal": "system:node:ip-10-0-1-77.ap-south-1.compute.internal",
+      "resources": {
+        "configmaps": 24,
+        "coordination.k8s.io/leases": 704,
+        "node.k8s.io/runtimeclasses": 17,
+        "nodes": 18,
+        "nodes/status": 24,
+        "pods": 17,
+        "serviceaccounts/token": 10,
+        "services": 16,
+        "storage.k8s.io/csidrivers": 15
+      },
+      "response_codes": {
+        "200": 835,
+        "201": 10
+      },
+      "source_ips": {
+        "10.0.1.77": 845
+      },
+      "top_resources": {
+        "configmaps": 24,
+        "coordination.k8s.io/leases": 704,
+        "node.k8s.io/runtimeclasses": 17,
+        "nodes": 18,
+        "nodes/status": 24,
+        "pods": 17,
+        "serviceaccounts/token": 10,
+        "services": 16,
+        "storage.k8s.io/csidrivers": 15
+      },
+      "user_agents": {
+        "kubelet": 845
+      },
+      "verbs": {
+        "create": 10,
+        "patch": 24,
+        "update": 704,
+        "watch": 107
+      }
+    },
+    {
+      "count": 845,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 107,
+        "default": 5,
+        "falco": 11,
+        "kube-node-lease": 704,
+        "kube-system": 18
+      },
+      "objects": {
+        "serviceaccounts/token|default/default": 2,
+        "serviceaccounts/token|falco/falco": 2,
+        "serviceaccounts/token|kube-system/aws-node": 2,
+        "serviceaccounts/token|kube-system/coredns": 2,
+        "serviceaccounts/token|kube-system/kube-proxy": 2
+      },
+      "principal": "system:node:ip-10-0-1-122.ap-south-1.compute.internal",
+      "resources": {
+        "configmaps": 24,
+        "coordination.k8s.io/leases": 704,
+        "node.k8s.io/runtimeclasses": 15,
+        "nodes": 17,
+        "nodes/status": 24,
+        "pods": 18,
+        "serviceaccounts/token": 10,
+        "services": 17,
+        "storage.k8s.io/csidrivers": 16
+      },
+      "response_codes": {
+        "200": 835,
+        "201": 10
+      },
+      "source_ips": {
+        "10.0.1.122": 845
+      },
+      "top_resources": {
+        "configmaps": 24,
+        "coordination.k8s.io/leases": 704,
+        "node.k8s.io/runtimeclasses": 15,
+        "nodes": 17,
+        "nodes/status": 24,
+        "pods": 18,
+        "serviceaccounts/token": 10,
+        "services": 17,
+        "storage.k8s.io/csidrivers": 16
+      },
+      "user_agents": {
+        "kubelet": 845
+      },
+      "verbs": {
+        "create": 10,
+        "patch": 24,
+        "update": 704,
+        "watch": 107
+      }
+    },
+    {
+      "count": 843,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 107,
+        "default": 7,
+        "falco": 11,
+        "kube-node-lease": 705,
+        "kube-system": 13
+      },
+      "objects": {
+        "serviceaccounts/token|default/default": 4,
+        "serviceaccounts/token|falco/falco": 2,
+        "serviceaccounts/token|kube-system/aws-node": 2,
+        "serviceaccounts/token|kube-system/kube-proxy": 2
+      },
+      "principal": "system:node:ip-10-0-2-50.ap-south-1.compute.internal",
+      "resources": {
+        "configmaps": 21,
+        "coordination.k8s.io/leases": 705,
+        "node.k8s.io/runtimeclasses": 16,
+        "nodes": 15,
+        "nodes/status": 24,
+        "pods": 17,
+        "serviceaccounts/token": 10,
+        "services": 20,
+        "storage.k8s.io/csidrivers": 15
+      },
+      "response_codes": {
+        "200": 833,
+        "201": 10
+      },
+      "source_ips": {
+        "10.0.2.50": 843
+      },
+      "top_resources": {
+        "configmaps": 21,
+        "coordination.k8s.io/leases": 705,
+        "node.k8s.io/runtimeclasses": 16,
+        "nodes": 15,
+        "nodes/status": 24,
+        "pods": 17,
+        "serviceaccounts/token": 10,
+        "services": 20,
+        "storage.k8s.io/csidrivers": 15
+      },
+      "user_agents": {
+        "kubelet": 843
+      },
+      "verbs": {
+        "create": 10,
+        "patch": 24,
+        "update": 705,
+        "watch": 104
+      }
+    },
+    {
+      "count": 495,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 488,
+        "default": 2,
+        "kube-node-lease": 2,
+        "kube-system": 2,
+        "staging": 1
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:generic-garbage-collector",
+      "resources": {
+        "apps/deployments": 4,
+        "coordination.k8s.io/leases": 2,
+        "nodes": 6,
+        "nonresource:/api": 240,
+        "nonresource:/apis": 240,
+        "services": 1,
+        "storage.k8s.io/csinodes": 1,
+        "vpcresources.k8s.aws/cninodes": 1
+      },
+      "response_codes": {
+        "200": 495
+      },
+      "source_ips": {
+        "172.16.109.187": 143,
+        "172.16.45.144": 352
+      },
+      "top_resources": {
+        "apps/deployments": 4,
+        "coordination.k8s.io/leases": 2,
+        "nodes": 6,
+        "nonresource:/api": 240,
+        "nonresource:/apis": 240,
+        "services": 1,
+        "storage.k8s.io/csinodes": 1,
+        "vpcresources.k8s.aws/cninodes": 1
+      },
+      "user_agents": {
+        "kube-controller-manager": 495
+      },
+      "verbs": {
+        "get": 495
+      }
+    },
+    {
+      "count": 482,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 482
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:resourcequota-controller",
+      "resources": {
+        "nonresource:/api": 241,
+        "nonresource:/apis": 241
+      },
+      "response_codes": {
+        "200": 482
+      },
+      "source_ips": {
+        "172.16.109.187": 130,
+        "172.16.45.144": 352
+      },
+      "top_resources": {
+        "nonresource:/api": 241,
+        "nonresource:/apis": 241
+      },
+      "user_agents": {
+        "kube-controller-manager": 482
+      },
+      "verbs": {
+        "get": 482
+      }
+    },
+    {
+      "count": 262,
+      "infra": false,
+      "namespaces": {
+        "cluster-scoped": 262
+      },
+      "objects": {},
+      "principal": "arn:aws:sts::974066991644:assumed-role/AWSServiceRoleForAmazonEKS/eks-event-service-a832174081fb613522bb",
+      "resources": {
+        "aigateway.envoyproxy.io/aiservicebackends": 8,
+        "aigateway.envoyproxy.io/gatewayconfigs": 8,
+        "apps/daemonsets": 16,
+        "apps/deployments": 16,
+        "apps/replicasets": 15,
+        "apps/statefulsets": 16,
+        "argoproj.io/applications": 8,
+        "argoproj.io/applicationsets": 8,
+        "discovery.k8s.io/endpointslices": 17,
+        "eks.amazonaws.com/nodeclasses": 8,
+        "karpenter.k8s.aws/ec2nodeclasses": 8,
+        "karpenter.sh/nodepools": 8,
+        "kueue.x-k8s.io/multikueueclusters": 8,
+        "namespaces": 15,
+        "networking.k8s.io/ingresses": 15,
+        "nodes": 16,
+        "persistentvolumes": 17,
+        "pods": 16,
+        "ray.io/rayclusters": 8,
+        "ray.io/rayjobs": 8,
+        "ray.io/rayservices": 8,
+        "services": 15
+      },
+      "response_codes": {
+        "200": 174,
+        "404": 88
+      },
+      "source_ips": {
+        "3.109.251.68": 97,
+        "43.205.223.38": 165
+      },
+      "top_resources": {
+        "aigateway.envoyproxy.io/aiservicebackends": 8,
+        "aigateway.envoyproxy.io/gatewayconfigs": 8,
+        "apps/daemonsets": 16,
+        "apps/deployments": 16,
+        "apps/replicasets": 15,
+        "apps/statefulsets": 16,
+        "argoproj.io/applications": 8,
+        "argoproj.io/applicationsets": 8,
+        "discovery.k8s.io/endpointslices": 17,
+        "eks.amazonaws.com/nodeclasses": 8,
+        "karpenter.k8s.aws/ec2nodeclasses": 8,
+        "karpenter.sh/nodepools": 8,
+        "kueue.x-k8s.io/multikueueclusters": 8,
+        "namespaces": 15,
+        "networking.k8s.io/ingresses": 15,
+        "nodes": 16,
+        "persistentvolumes": 17,
+        "pods": 16,
+        "ray.io/rayclusters": 8,
+        "ray.io/rayjobs": 8,
+        "ray.io/rayservices": 8,
+        "services": 15
+      },
+      "user_agents": {
+        "eks-event-service": 262
+      },
+      "verbs": {
+        "list": 88,
+        "watch": 174
+      }
+    },
+    {
+      "count": 195,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 195
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:kube-proxy",
+      "resources": {
+        "discovery.k8s.io/endpointslices": 48,
+        "networking.k8s.io/servicecidrs": 49,
+        "nodes": 48,
+        "services": 50
+      },
+      "response_codes": {
+        "200": 195
+      },
+      "source_ips": {
+        "10.0.1.122": 65,
+        "10.0.1.77": 66,
+        "10.0.2.50": 64
+      },
+      "top_resources": {
+        "discovery.k8s.io/endpointslices": 48,
+        "networking.k8s.io/servicecidrs": 49,
+        "nodes": 48,
+        "services": 50
+      },
+      "user_agents": {
+        "kube-proxy": 195
+      },
+      "verbs": {
+        "watch": 195
+      }
+    },
+    {
+      "count": 188,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 160,
+        "kube-system": 28
+      },
+      "objects": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations|cluster-scoped/pod-identity-webhook": 2,
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations|cluster-scoped/vpc-resource-mutating-webhook": 8,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations|cluster-scoped/eks-aws-auth-configmap-validation-webhook": 4,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations|cluster-scoped/vpc-resource-validating-webhook": 8,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:az-poller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:cloud-provider-extraction-migration": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:cluster-event-watcher": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:coredns-autoscaler": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:fargate-scheduler": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:kms-storage-migrator": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:network-policy-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:network-webhooks": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:node-manager": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:nodewatcher": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:pod-identity-mutating-webhook": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:service-operations": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/eks:tagging-controller": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/vpc-resource-controller-rolebinding": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:az-poller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:cloud-provider-extraction-migration": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:cluster-event-watcher": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:coredns-autoscaler": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:extension-metrics-apiserver": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:fargate-scheduler": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:kms-storage-migrator": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:network-policy-controller": 4,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:network-webhooks": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:node-manager": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:nodewatcher": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:pod-identity-mutating-webhook": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:service-operations": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/eks:tagging-controller": 2,
+        "rbac.authorization.k8s.io/clusterroles|cluster-scoped/vpc-resource-controller-role": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/eks-vpc-resource-controller-rolebinding": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/eks:authenticator": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/eks:az-poller": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/eks:coredns-autoscaler": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/eks:network-policy-controller": 2,
+        "rbac.authorization.k8s.io/rolebindings|kube-system/eks:service-operations": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/eks-vpc-resource-controller-role": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/eks:authenticator": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/eks:az-poller": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/eks:coredns-autoscaler": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/eks:network-policy-controller": 2,
+        "rbac.authorization.k8s.io/roles|kube-system/eks:service-operations-configmaps": 2
+      },
+      "principal": "eks:cluster-bootstrap",
+      "resources": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations": 10,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations": 12,
+        "apiextensions.k8s.io/customresourcedefinitions": 48,
+        "apiregistration.k8s.io/apiservices": 2,
+        "endpoints": 2,
+        "flowcontrol.apiserver.k8s.io/flowschemas": 10,
+        "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 2,
+        "nonresource:/api": 2,
+        "nonresource:/apis": 2,
+        "nonresource:/healthz": 10,
+        "nonresource:/readyz": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings": 28,
+        "rbac.authorization.k8s.io/clusterroles": 32,
+        "rbac.authorization.k8s.io/rolebindings": 12,
+        "rbac.authorization.k8s.io/roles": 12,
+        "services": 2
+      },
+      "response_codes": {
+        "200": 176,
+        "404": 4,
+        "500": 8
+      },
+      "source_ips": {
+        "172.16.109.187": 94,
+        "172.16.45.185": 94
+      },
+      "top_resources": {
+        "admissionregistration.k8s.io/mutatingwebhookconfigurations": 10,
+        "admissionregistration.k8s.io/validatingwebhookconfigurations": 12,
+        "apiextensions.k8s.io/customresourcedefinitions": 48,
+        "apiregistration.k8s.io/apiservices": 2,
+        "endpoints": 2,
+        "flowcontrol.apiserver.k8s.io/flowschemas": 10,
+        "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 2,
+        "nonresource:/api": 2,
+        "nonresource:/apis": 2,
+        "nonresource:/healthz": 10,
+        "nonresource:/readyz": 2,
+        "rbac.authorization.k8s.io/clusterrolebindings": 28,
+        "rbac.authorization.k8s.io/clusterroles": 32,
+        "rbac.authorization.k8s.io/rolebindings": 12,
+        "rbac.authorization.k8s.io/roles": 12,
+        "services": 2
+      },
+      "user_agents": {
+        "Go-http-client": 12,
+        "eks-init": 2,
+        "kubectl": 174
+      },
+      "verbs": {
+        "delete": 2,
+        "get": 68,
+        "patch": 118
+      }
+    },
+    {
+      "count": 103,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 103
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:coredns",
+      "resources": {
+        "discovery.k8s.io/endpointslices": 36,
+        "namespaces": 32,
+        "services": 35
+      },
+      "response_codes": {
+        "200": 103
+      },
+      "source_ips": {
+        "10.0.1.208": 52,
+        "10.0.1.48": 51
+      },
+      "top_resources": {
+        "discovery.k8s.io/endpointslices": 36,
+        "namespaces": 32,
+        "services": 35
+      },
+      "user_agents": {
+        "CoreDNS": 103
+      },
+      "verbs": {
+        "watch": 103
+      }
+    },
+    {
+      "count": 103,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 103
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:aws-node",
+      "resources": {
+        "nodes": 54,
+        "pods": 49
+      },
+      "response_codes": {
+        "200": 103
+      },
+      "source_ips": {
+        "10.0.1.122": 33,
+        "10.0.1.77": 33,
+        "10.0.2.50": 37
+      },
+      "top_resources": {
+        "nodes": 54,
+        "pods": 49
+      },
+      "user_agents": {
+        ".": 103
+      },
+      "verbs": {
+        "watch": 103
+      }
+    },
+    {
+      "count": 77,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 77
+      },
+      "objects": {},
+      "principal": "eks:cluster-event-watcher",
+      "resources": {
+        "nodes": 38,
+        "pods": 39
+      },
+      "response_codes": {
+        "200": 74,
+        "403": 3
+      },
+      "source_ips": {
+        "172.16.103.221": 26,
+        "172.16.109.187": 13,
+        "172.16.45.144": 26,
+        "172.16.45.185": 12
+      },
+      "top_resources": {
+        "nodes": 38,
+        "pods": 39
+      },
+      "user_agents": {
+        "cluster-event-watcher": 77
+      },
+      "verbs": {
+        "list": 7,
+        "watch": 70
+      }
+    },
+    {
+      "count": 41,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 41
+      },
+      "objects": {},
+      "principal": "eks:pod-identity-mutating-webhook",
+      "resources": {
+        "serviceaccounts": 41
+      },
+      "response_codes": {
+        "200": 37,
+        "403": 2,
+        "422": 2
+      },
+      "source_ips": {
+        "172.16.103.221": 12,
+        "172.16.109.187": 7,
+        "172.16.45.144": 14,
+        "172.16.45.185": 8
+      },
+      "top_resources": {
+        "serviceaccounts": 41
+      },
+      "user_agents": {
+        "webhook": 41
+      },
+      "verbs": {
+        "list": 3,
+        "watch": 38
+      }
+    },
+    {
+      "count": 38,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 26,
+        "kube-system": 12
+      },
+      "objects": {},
+      "principal": "eks:node-manager",
+      "resources": {
+        "configmaps": 12,
+        "events": 2,
+        "nodes": 24
+      },
+      "response_codes": {
+        "200": 38
+      },
+      "source_ips": {
+        "3.109.251.68": 19,
+        "43.205.223.38": 19
+      },
+      "top_resources": {
+        "configmaps": 12,
+        "events": 2,
+        "nodes": 24
+      },
+      "user_agents": {
+        "Kubernetes Java Client": 38
+      },
+      "verbs": {
+        "get": 12,
+        "list": 26
+      }
+    },
+    {
+      "count": 24,
+      "infra": true,
+      "namespaces": {
+        "kube-system": 24
+      },
+      "objects": {},
+      "principal": "eks:addon-manager",
+      "resources": {
+        "apps/daemonsets": 16,
+        "apps/deployments": 8
+      },
+      "response_codes": {
+        "200": 24
+      },
+      "source_ips": {
+        "3.109.251.68": 14,
+        "43.205.223.38": 10
+      },
+      "top_resources": {
+        "apps/daemonsets": 16,
+        "apps/deployments": 8
+      },
+      "user_agents": {
+        "bootstrap": 24
+      },
+      "verbs": {
+        "get": 24
+      }
+    },
+    {
+      "count": 8,
+      "infra": true,
+      "namespaces": {
+        "kube-system": 8
+      },
+      "objects": {},
+      "principal": "eks:authenticator",
+      "resources": {
+        "configmaps": 8
+      },
+      "response_codes": {
+        "200": 7,
+        "403": 1
+      },
+      "source_ips": {
+        "172.16.103.221": 3,
+        "172.16.45.144": 3,
+        "172.16.45.185": 2
+      },
+      "top_resources": {
+        "configmaps": 8
+      },
+      "user_agents": {
+        "aws-iam-authenticator": 8
+      },
+      "verbs": {
+        "watch": 8
+      }
+    },
+    {
+      "count": 3,
+      "infra": true,
+      "namespaces": {
+        "default": 3
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:node-controller",
+      "resources": {
+        "events": 3
+      },
+      "response_codes": {
+        "201": 3
+      },
+      "source_ips": {
+        "172.16.109.187": 3
+      },
+      "top_resources": {
+        "events": 3
+      },
+      "user_agents": {
+        "kube-controller-manager": 3
+      },
+      "verbs": {
+        "create": 3
+      }
+    },
+    {
+      "count": 2,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 2
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:aws-cloud-provider",
+      "resources": {
+        "nonresource:/version": 2
+      },
+      "response_codes": {
+        "200": 2
+      },
+      "source_ips": {
+        "172.16.103.221": 1,
+        "172.16.45.185": 1
+      },
+      "top_resources": {
+        "nonresource:/version": 2
+      },
+      "user_agents": {
+        "aws-cloud-controller-manager": 2
+      },
+      "verbs": {
+        "get": 2
+      }
+    },
+    {
+      "count": 2,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 2
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:namespace-controller",
+      "resources": {
+        "nonresource:/api": 1,
+        "nonresource:/apis": 1
+      },
+      "response_codes": {
+        "200": 2
+      },
+      "source_ips": {
+        "172.16.109.187": 2
+      },
+      "top_resources": {
+        "nonresource:/api": 1,
+        "nonresource:/apis": 1
+      },
+      "user_agents": {
+        "kube-controller-manager": 2
+      },
+      "verbs": {
+        "get": 2
+      }
+    },
+    {
+      "count": 2,
+      "infra": true,
+      "namespaces": {
+        "cluster-scoped": 2
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:service-cidrs-controller",
+      "resources": {
+        "networking.k8s.io/servicecidrs/status": 2
+      },
+      "response_codes": {
+        "200": 2
+      },
+      "source_ips": {
+        "172.16.109.187": 2
+      },
+      "top_resources": {
+        "networking.k8s.io/servicecidrs/status": 2
+      },
+      "user_agents": {
+        "kube-controller-manager": 2
+      },
+      "verbs": {
+        "patch": 2
+      }
+    },
+    {
+      "count": 1,
+      "infra": true,
+      "namespaces": {
+        "kube-system": 1
+      },
+      "objects": {},
+      "principal": "system:serviceaccount:kube-system:legacy-service-account-token-cleaner",
+      "resources": {
+        "configmaps": 1
+      },
+      "response_codes": {
+        "200": 1
+      },
+      "source_ips": {
+        "172.16.109.187": 1
+      },
+      "top_resources": {
+        "configmaps": 1
+      },
+      "user_agents": {
+        "kube-controller-manager": 1
+      },
+      "verbs": {
+        "get": 1
+      }
+    }
+  ],
+  "totals": {
+    "namespaces": {
+      "cluster-scoped": 24641,
+      "default": 4187,
+      "eks-network-operator": 127,
+      "eks-node-operator": 127,
+      "eks-storage-operator": 127,
+      "falco": 33,
+      "kube-node-lease": 2115,
+      "kube-public": 4,
+      "kube-system": 34591,
+      "staging": 248
+    },
+    "response_codes": {
+      "200": 64346,
+      "201": 54,
+      "403": 390,
+      "404": 1368,
+      "422": 5,
+      "500": 37
+    },
+    "top_resources": {
+      "admissionregistration.k8s.io/mutatingwebhookconfigurations": 63,
+      "admissionregistration.k8s.io/validatingadmissionpolicies": 54,
+      "admissionregistration.k8s.io/validatingadmissionpolicybindings": 55,
+      "admissionregistration.k8s.io/validatingwebhookconfigurations": 67,
+      "aigateway.envoyproxy.io/aiservicebackends": 8,
+      "aigateway.envoyproxy.io/gatewayconfigs": 8,
+      "apiextensions.k8s.io/customresourcedefinitions": 4176,
+      "apiregistration.k8s.io/apiservices": 59,
+      "apps/controllerrevisions": 15,
+      "apps/daemonsets": 382,
+      "apps/deployments": 339,
+      "apps/replicasets": 69,
+      "apps/statefulsets": 72,
+      "argoproj.io/applications": 8,
+      "argoproj.io/applicationsets": 8,
+      "autoscaling/horizontalpodautoscalers": 16,
+      "batch/cronjobs": 16,
+      "batch/jobs": 18,
+      "certificates.k8s.io/certificatesigningrequests": 53,
+      "configmaps": 1165,
+      "coordination.k8s.io/leases": 35699,
+      "crd.k8s.amazonaws.com/eniconfigs": 19,
+      "discovery.k8s.io/endpointslices": 1645,
+      "eks.amazonaws.com/nodeclasses": 8,
+      "endpoints": 2214,
+      "events": 254,
+      "flowcontrol.apiserver.k8s.io/flowschemas": 66,
+      "flowcontrol.apiserver.k8s.io/prioritylevelconfigurations": 58,
+      "karpenter.k8s.aws/ec2nodeclasses": 8,
+      "karpenter.sh/nodepools": 8,
+      "kueue.x-k8s.io/multikueueclusters": 8,
+      "limitranges": 53,
+      "namespaces": 139,
+      "networking.k8s.aws/applicationnetworkpolicies": 18,
+      "networking.k8s.aws/clusternetworkpolicies": 18,
+      "networking.k8s.aws/clusterpolicyendpoints": 18,
+      "networking.k8s.aws/policyendpoints": 16,
+      "networking.k8s.io/ingressclasses": 54,
+      "networking.k8s.io/ingresses": 34,
+      "networking.k8s.io/ipaddresses": 57,
+      "networking.k8s.io/networkpolicies": 18,
+      "networking.k8s.io/servicecidrs": 139,
+      "networking.k8s.io/servicecidrs/status": 2,
+      "node.k8s.io/runtimeclasses": 100,
+      "nodes": 417,
+      "nodes/status": 72,
+      "nonresource:/api": 491,
+      "nonresource:/api/v1": 2,
+      "nonresource:/apis": 491,
+      "nonresource:/debug/api_priority_and_fairness": 2,
+      "nonresource:/healthz": 7492,
+      "nonresource:/livez": 1522,
+      "nonresource:/metrics": 3209,
+      "nonresource:/metrics/slis": 506,
+      "nonresource:/readyz": 1555,
+      "nonresource:/version": 2,
+      "persistentvolumeclaims": 88,
+      "persistentvolumes": 108,
+      "pods": 506,
+      "podtemplates": 18,
+      "policy/poddisruptionbudgets": 54,
+      "ray.io/rayclusters": 8,
+      "ray.io/rayjobs": 8,
+      "ray.io/rayservices": 8,
+      "rbac.authorization.k8s.io/clusterrolebindings": 186,
+      "rbac.authorization.k8s.io/clusterroles": 227,
+      "rbac.authorization.k8s.io/rolebindings": 81,
+      "rbac.authorization.k8s.io/roles": 81,
+      "replicationcontrollers": 53,
+      "resource.k8s.io/deviceclasses": 56,
+      "resource.k8s.io/resourceclaims": 52,
+      "resource.k8s.io/resourceclaimtemplates": 18,
+      "resource.k8s.io/resourceslices": 94,
+      "resourcequotas": 53,
+      "scheduling.k8s.io/priorityclasses": 58,
+      "secrets": 53,
+      "serviceaccounts": 176,
+      "serviceaccounts/token": 42,
+      "services": 596,
+      "storage.k8s.io/csidrivers": 135,
+      "storage.k8s.io/csinodes": 56,
+      "storage.k8s.io/csistoragecapacities": 54,
+      "storage.k8s.io/storageclasses": 92,
+      "storage.k8s.io/volumeattachments": 92,
+      "storage.k8s.io/volumeattributesclasses": 18,
+      "vpcresources.k8s.aws/cninodes": 35,
+      "vpcresources.k8s.aws/securitygrouppolicies": 29
+    },
+    "verbs": {
+      "create": 54,
+      "delete": 2,
+      "get": 39484,
+      "list": 3143,
+      "patch": 192,
+      "update": 18966,
+      "watch": 4359
+    }
+  },
+  "window": {
+    "end": "2026-08-23T12:29:29.200526+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 120,
+    "start": "2026-08-23T10:29:29.200526+00:00",
+    "streams": [
+      "kube-apiserver-audit-201bcd9402dc938b65e614f3a5b8c2a5",
+      "kube-apiserver-audit-37ea8aef988d33e39042232f5202e445",
+      "kube-apiserver-audit-48a2333a6b033a044472acfdc8a17109",
+      "kube-apiserver-audit-5ce0386ca18b82a80c0d58b4d51fdc59"
+    ]
+  }
+}
