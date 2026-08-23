@@ -278,13 +278,9 @@ def main():
     test_unreachable()
 
     with Chest(url=url, run_id=uuid.uuid4()) as chest:
-        first_row = chest.verify()
-
-        if first_row["rows_checked"] == 0:
-            check(
-                True,
-                "test ledger starts empty or continues cleanly",
-            )
+        opening = chest.verify()
+        check(opening["intact"], "test ledger verifies before we start")
+        check(isinstance(opening["rows_checked"], int), "row count is a number")
 
         test_rejects_bad_entries(chest)
 
