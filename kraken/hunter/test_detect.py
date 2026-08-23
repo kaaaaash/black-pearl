@@ -20,7 +20,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from hunter.detect import analyse, index_principals, resource_is_sensitive
+from hunter.detect import analyse, correlate_source_ips, index_principals, resource_is_sensitive
 
 
 KRAKEN = Path(__file__).resolve().parents[1]
@@ -408,8 +408,136 @@ check(
     "and is true for control plane identities",
 )
 
+# An address on its own is not an event. Corroboration decides.
+
+
+OPERATOR = "arn:aws:iam::974066991644:user/black-pearl-builder"
+
+
+def address_finding(principal, public=True):
+    return {
+        "severity": "high" if public else "medium",
+        "kind": "new_source_ip",
+        "principal": principal,
+        "detail": (
+            "requests from 1 address(es) not in baseline, "
+            "{} public".format(1 if public else 0)
+        ),
+        "addresses": (
+            ["203.0.113.9"] if public else ["10.0.1.51"]
+        ),
+        "public_addresses": (
+            ["203.0.113.9"] if public else []
+        ),
+    }
+
+
+def sensitive_finding(principal):
+    return {
+        "severity": "high",
+        "kind": "new_resource",
+        "principal": principal,
+        "detail": "touched 'pods/exec' 1 times, never seen in baseline",
+        "resource": "pods/exec",
+        "count": 1,
+    }
+
+
+alone = correlate_source_ips([address_finding(OPERATOR)])[0]
+
+check(
+    alone["corroborated"] is False,
+    "an operator's new address on its own is not corroborated",
+)
+
+check(
+    alone["severity"] == "low",
+    "and is demoted to low",
+)
+
+check(
+    "public_addresses" not in alone,
+    "and loses the field the analyst escalates on",
+)
+
+check(
+    alone["public_addresses_uncorroborated"] == ["203.0.113.9"],
+    "while the addresses themselves are still on the record",
+)
+
+check(
+    alone["detail"].endswith(", uncorroborated"),
+    "and the detail says so in words",
+)
+
+
+pair = correlate_source_ips(
+    [
+        address_finding(OPERATOR),
+        sensitive_finding(OPERATOR),
+    ]
+)
+
+corroborated_address = [
+    item for item in pair
+    if item["kind"] == "new_source_ip"
+][0]
+
+check(
+    corroborated_address["corroborated"] is True,
+    "the same address beside a sensitive resource is corroborated",
+)
+
+check(
+    corroborated_address["severity"] == "high",
+    "and keeps its severity",
+)
+
+check(
+    corroborated_address["public_addresses"] == ["203.0.113.9"],
+    "and keeps the field that escalates it",
+)
+
+
+crossed = correlate_source_ips(
+    [
+        address_finding(OPERATOR),
+        sensitive_finding("system:apiserver"),
+    ]
+)
+
+crossed_address = [
+    item for item in crossed
+    if item["kind"] == "new_source_ip"
+][0]
+
+check(
+    crossed_address["corroborated"] is False,
+    "corroboration does not carry across principals",
+)
+
+
+private = correlate_source_ips(
+    [address_finding(OPERATOR, public=False)]
+)[0]
+
+check(
+    "public_addresses_uncorroborated" not in private,
+    "a private-only address gains no uncorroborated field",
+)
+
+check(
+    private["detail"].endswith("0 public"),
+    "and its detail is left alone",
+)
+
+check(
+    len(correlate_source_ips([address_finding(OPERATOR)])) == 1,
+    "nothing is ever dropped, only demoted",
+)
 
 print("{} assertions passed".format(passed))
+
 
 if failed:
     print("{} assertions failed".format(failed))

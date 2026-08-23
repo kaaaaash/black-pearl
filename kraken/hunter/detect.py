@@ -147,6 +147,56 @@ def ip_signal_is_meaningful(principal: str) -> bool:
     return True
 
 
+# Kinds that turn a new address from a curiosity into corroborated evidence.
+CORROBORATING_KINDS = (
+    "new_resource",
+    "new_verb",
+    "rare_verb_spike",
+    "denial_burst",
+    "volume_spike",
+)
+
+
+def correlate_source_ips(findings: list) -> list:
+    """Correlate unfamiliar source IPs with stronger novelty findings.
+
+    An address on its own is not an event. Operators reconnect from
+    hotels, phones and new networks, so an unfamiliar public address is
+    a weak signal by itself.
+
+    It becomes a strong one when the same principal also did something
+    novel in the same window.
+
+    Uncorroborated addresses keep their finding, so nothing is hidden,
+    but they lose the public_addresses field that the Analyst escalates
+    on and drop to low severity.
+    """
+    corroborated = {
+        item["principal"]
+        for item in findings
+        if item["kind"] in CORROBORATING_KINDS
+    }
+
+    for item in findings:
+        if item["kind"] != "new_source_ip":
+            continue
+
+        if item["principal"] in corroborated:
+            item["corroborated"] = True
+            continue
+
+        item["corroborated"] = False
+        item["severity"] = "low"
+
+        addresses = item.pop("public_addresses", [])
+
+        if addresses:
+            item["public_addresses_uncorroborated"] = addresses
+            item["detail"] = item["detail"] + ", uncorroborated"
+
+    return findings
+
+
 def is_public_address(address: str) -> bool:
     """Return True when the address is publicly routable."""
 
@@ -330,7 +380,7 @@ def analyse(
         for resource in [item for item in candidates if resource_is_sensitive(item)]:
             findings.append(finding("high", "new_resource", name, "touched '{}' {} times, never seen in baseline".format(resource, profile["resources"][resource]), {"resource": resource, "count": profile["resources"][resource], "verbs": sorted(profile["verbs"])}))
 
-                # New source IPs.
+        # New source IPs.
         if ip_signal_is_meaningful(name):
             new_ips = sorted(
                 set(profile["source_ips"])
@@ -495,6 +545,8 @@ def analyse(
                         },
                     )
                 )
+
+    findings = correlate_source_ips(findings)
 
     findings.sort(
         key=lambda item: (
