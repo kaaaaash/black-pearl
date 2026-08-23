@@ -1,0 +1,50 @@
+[
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": "pods/exec",
+    "objects": [
+      "default/web-1"
+    ],
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "execution",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: command execution inside a running container. hand built fixture representing the shape the Day 5 attack produces once object names reach the verdict.",
+    "triaged": true
+  },
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+    "objects": [
+      "cluster-scoped/demo-escalate"
+    ],
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "persistence",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "structural rule: cluster wide permission change. hand built fixture representing the shape the Day 5 attack produces once object names reach the verdict.",
+    "triaged": true
+  },
+  {
+    "kind": "new_resource",
+    "principal": "system:serviceaccount:kube-system:coredns",
+    "resource": "pods/exec",
+    "objects": [
+      "kube-system/coredns-abc"
+    ],
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "execution",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rationale": "hand built fixture. present so that every run of this file also exercises the protected namespace guard.",
+    "triaged": true
+  }
+]
