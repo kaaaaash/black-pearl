@@ -157,11 +157,8 @@ def plan(
             )
             continue
 
-        targets = [
-            item
-            for item in (verdict.get("objects") or [])
-            if item
-        ]
+        source = verdict.get("target_source") or "finding"
+        targets = [item for item in (verdict.get("objects") or []) if item]
 
         if not targets:
             decisions.append(
@@ -220,20 +217,7 @@ def plan(
                 )
                 continue
 
-            decisions.append(
-                decision(
-                    verdict,
-                    action,
-                    target,
-                    OUTCOME_PLANNED,
-                    "planned from finding evidence",
-                    mode,
-                    {
-                        "namespace": namespace,
-                        "name": name,
-                        "resource": resource,
-                    },
-                )
+            decisions.append(decision(verdict, action, target, OUTCOME_PLANNED, "planned from {} evidence".format(source), mode, {"namespace": namespace, "name": name, "resource": resource, "target_source": source})
             )
 
             planned += 1
