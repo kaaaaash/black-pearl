@@ -1,0 +1,50 @@
+[
+  {
+    "severity": "high",
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "detail": "touched 'pods/exec' 1 times, never seen in baseline",
+    "resource": "pods/exec",
+    "count": 1,
+    "verbs": [
+      "create",
+      "get",
+      "list"
+    ],
+    "objects": [
+      "default/web-87d449f7d-w8sp9"
+    ]
+  },
+  {
+    "severity": "high",
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "detail": "touched 'rbac.authorization.k8s.io/clusterrolebindings' 2 times, never seen in baseline",
+    "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+    "count": 2,
+    "verbs": [
+      "create",
+      "get",
+      "list"
+    ],
+    "objects": [
+      "cluster-scoped/demo-escalate"
+    ]
+  },
+  {
+    "severity": "medium",
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "detail": "used 'create' 1 times, never seen in baseline",
+    "verb": "create",
+    "count": 1
+  },
+  {
+    "severity": "medium",
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "detail": "used 'get' 3 times, never seen in baseline",
+    "verb": "get",
+    "count": 3
+  }
+]
