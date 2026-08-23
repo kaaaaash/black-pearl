@@ -322,6 +322,8 @@ def unclassified(finding: dict, reason: str) -> dict:
     return {
         "kind": finding.get("kind"),
         "principal": finding.get("principal"),
+        "resource": finding.get("resource"),
+        "objects": finding.get("objects") or [],
         "severity": finding.get("severity"),
         "technique_id": None,
         "technique_name": None,
@@ -351,6 +353,8 @@ def hard_indicators(finding: dict) -> tuple[str, list[str]]:
     if review:
         return "needs_review", review
     return "", []
+
+    
 def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> dict:
     """Turn a raw model reply into a verdict, or reject it.
 
@@ -396,6 +400,8 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
     return {
         "kind": finding.get("kind"),
         "principal": finding.get("principal"),
+        "resource": finding.get("resource"),
+        "objects": finding.get("objects") or [],
         "severity": finding.get("severity"),
         "technique_id": identifier,
         "technique_name": entry["name"],
