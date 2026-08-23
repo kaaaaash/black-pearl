@@ -17,7 +17,6 @@ from __future__ import annotations
 import argparse
 import ipaddress
 import json
-import profile
 import re
 import sys
 from collections import Counter
@@ -25,11 +24,13 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .baseline import (
+    SENSITIVE_RESOURCES,
     Baseline,
     iter_audit_events,
     log_group_for,
     make_client,
     resolve_audit_streams,
+    resource_is_sensitive,
 )
 
 
@@ -69,22 +70,6 @@ RARE_VERBS = (
     "deletecollection",
 )
 RARE_VERB_MIN = 5
-
-
-SENSITIVE_RESOURCES = (
-    "pods/exec",
-    "pods/attach",
-    "pods/portforward",
-    "secrets",
-    "serviceaccounts",
-    "serviceaccounts/token",
-    "clusterrolebindings",
-    "rolebindings",
-    "clusterroles",
-    "roles",
-    "validatingwebhookconfigurations",
-    "mutatingwebhookconfigurations",
-)
 
 
 SEVERITY_ORDER = {
@@ -204,14 +189,8 @@ def is_public_address(address: str) -> bool:
         return not ipaddress.ip_address(address).is_private
     except ValueError:
         return False
-
-def resource_is_sensitive(key: str) -> bool:
-    """Resource keys are group/resource/subresource, so match on the tail."""
-    parts = [segment for segment in key.split("/") if segment]
-    if not parts:
-        return False
-    return "/".join(parts[-2:]) in SENSITIVE_RESOURCES or parts[-1] in SENSITIVE_RESOURCES
     
+
 def index_principals(
     data: dict[str, Any],
 ) -> dict[str, dict[str, Any]]:
@@ -231,6 +210,7 @@ def index_principals(
                 "infra": False,
                 "verbs": Counter(),
                 "resources": Counter(),
+                "objects": Counter(),
                 "source_ips": Counter(),
                 "response_codes": Counter(),
             },
@@ -248,6 +228,8 @@ def index_principals(
         )
 
         profile["resources"].update(entry.get("resources") or entry.get("top_resources", {}))
+
+        profile["objects"].update(entry.get("objects", {}))
 
         profile["source_ips"].update(
             entry.get("source_ips", {})
@@ -378,7 +360,8 @@ def analyse(
         eligible = bool(prior_resources) and not profile.get("infra")
         candidates = sorted(set(profile["resources"]) - set(prior_resources)) if eligible else []
         for resource in [item for item in candidates if resource_is_sensitive(item)]:
-            findings.append(finding("high", "new_resource", name, "touched '{}' {} times, never seen in baseline".format(resource, profile["resources"][resource]), {"resource": resource, "count": profile["resources"][resource], "verbs": sorted(profile["verbs"])}))
+            examples = sorted(key.split("|", 1)[1] for key in profile["objects"] if key.split("|", 1)[0] == resource)
+            findings.append(finding("high", "new_resource", name, "touched '{}' {} times, never seen in baseline".format(resource, profile["resources"][resource]), {"resource": resource, "count": profile["resources"][resource], "verbs": sorted(profile["verbs"]), "objects": examples[:5]}))
 
         # New source IPs.
         if ip_signal_is_meaningful(name):

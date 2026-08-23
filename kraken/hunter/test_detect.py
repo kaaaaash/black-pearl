@@ -536,6 +536,77 @@ check(
     "nothing is ever dropped, only demoted",
 )
 
+# The Responder cannot act on a resource type. It needs a name.
+
+OBJECT_BASE = {
+    "window": {"minutes": 60},
+    "principals": [
+        {
+            "principal": "arn:aws:iam::1:user/dev",
+            "count": 5,
+            "infra": False,
+            "verbs": {"create": 1},
+            "resources": {"pods": 5},
+            "source_ips": {"10.0.0.1": 5},
+            "response_codes": {"200": 5},
+        }
+    ],
+}
+
+
+def object_window(objects):
+    entry = dict(OBJECT_BASE["principals"][0])
+    entry["resources"] = {"pods": 5, "pods/exec": 2}
+    entry["objects"] = objects
+    return {
+        "window": {"minutes": 10},
+        "principals": [entry],
+    }
+
+
+def only_resource_finding(current):
+    return [
+        item
+        for item in analyse(OBJECT_BASE, current)
+        if item["kind"] == "new_resource"
+    ][0]
+
+
+named = only_resource_finding(
+    object_window(
+        {
+            "pods/exec|default/web-1": 1,
+            "pods/exec|default/api-2": 1,
+            "pods|default/web-1": 3,
+        }
+    )
+)
+
+check(
+    named["objects"] == ["default/api-2", "default/web-1"],
+    "a new sensitive resource carries the objects it touched",
+)
+
+check(
+    len(named["objects"]) == 2,
+    "and never inherits a name recorded under a different resource key",
+)
+
+empty = only_resource_finding(object_window({}))
+
+check(
+    empty["objects"] == [],
+    "a window that recorded no names yields an empty list",
+)
+
+legacy_window = object_window({})
+del legacy_window["principals"][0]["objects"]
+
+check(
+    only_resource_finding(legacy_window)["objects"] == [],
+    "a baseline predating object names still analyses",
+)
+
 print("{} assertions passed".format(passed))
 
 

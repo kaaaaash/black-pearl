@@ -48,6 +48,44 @@ COUNTED_STAGE = "ResponseComplete"
 
 INFRA_PRINCIPAL_PREFIXES = ("system:", "eks:")
 
+# Resources where a single access is worth a person's attention.
+# Object names are recorded only for these, so the Responder has
+# something to act on without the collector carrying a name for every
+# lease renewal in the cluster.
+
+SENSITIVE_RESOURCES = (
+    "pods/exec",
+    "pods/attach",
+    "pods/portforward",
+    "secrets",
+    "serviceaccounts",
+    "serviceaccounts/token",
+    "clusterrolebindings",
+    "rolebindings",
+    "clusterroles",
+    "roles",
+    "validatingwebhookconfigurations",
+    "mutatingwebhookconfigurations",
+)
+
+
+def resource_is_sensitive(key: str) -> bool:
+    """Match on the tail of a resource key.
+
+    Keys are group/resource/subresource, so
+    rbac.authorization.k8s.io/clusterrolebindings only matches on its
+    last segment. Dropping the tail match is how the RBAC catch disappears.
+    """
+    parts = [segment for segment in key.split("/") if segment]
+
+    if not parts:
+        return False
+
+    return (
+        "/".join(parts[-2:]) in SENSITIVE_RESOURCES
+        or parts[-1] in SENSITIVE_RESOURCES
+    )
+
 
 def log_group_for(cluster_name: str) -> str:
     return f"/aws/eks/{cluster_name}/cluster"
@@ -146,6 +184,23 @@ def resource_key(event: dict[str, Any]) -> str:
         return "unknown"
     return "nonresource:/" + "/".join(parts)
 
+def object_identity(event: dict[str, Any]) -> str | None:
+    """Namespace and name of the object an event touched, when it names one.
+
+    List and watch calls address a collection rather than an object, so they
+    return None. The Responder needs a name to act on, and inventing one is
+    worse than admitting we do not have it.
+    """
+
+    object_ref = event.get("objectRef") or {}
+    name = object_ref.get("name")
+
+    if not name:
+        return None
+
+    namespace = object_ref.get("namespace") or "cluster-scoped"
+    return f"{namespace}/{name}"
+
 def is_infra_principal(username: str) -> bool:
     return username.startswith(INFRA_PRINCIPAL_PREFIXES)
 
@@ -165,6 +220,7 @@ class Baseline:
                 "count": 0,
                 "verbs": Counter(),
                 "resources": Counter(),
+                "objects": Counter(),
                 "namespaces": Counter(),
                 "source_ips": Counter(),
                 "response_codes": Counter(),
@@ -227,6 +283,16 @@ class Baseline:
         profile["response_codes"][code] += 1
         profile["user_agents"][agent] += 1
 
+        # Object names, but only where a name is worth keeping. The Responder
+        # needs something concrete to point at. A name recorded for every lease
+        # renewal would swell the baseline for no benefit, and list or watch
+        # calls address a collection rather than an object, so they name nothing.
+        if resource_is_sensitive(resource):
+            identity = object_identity(event)
+
+            if identity:
+                profile["objects"][f"{resource}|{identity}"] += 1
+
     def to_dict(
         self,
         window: dict[str, Any],
@@ -245,8 +311,11 @@ class Baseline:
                 "top_resources": dict(
                     p["resources"].most_common(top)
                 ),
-                "resources": dict(
+                                "resources": dict(
                     p["resources"].most_common()
+                ),
+                "objects": dict(
+                    p["objects"].most_common(top)
                 ),
                 "namespaces": dict(
                     p["namespaces"].most_common(top)
