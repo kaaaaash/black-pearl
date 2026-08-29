@@ -4,6 +4,7 @@ This module decides what should happen. It never makes anything happen.
 
 Three rules shape everything here. Only likely_malicious is ever acted on,
 because acting on needs_review would make the Analyst's taxonomy a lie.
+
 Every verdict produces a decision, so a refusal is as much a record as an
 action. And nothing is planned against an object we cannot name, because a
 containment tool that guesses at its target is worse than one that does
@@ -25,7 +26,6 @@ OUTCOME_REFUSED = "refused"
 
 # Namespaces the Responder may never touch. Containing the control plane or
 # the security tooling is how an incident becomes an outage.
-
 PROTECTED_NAMESPACES = (
     "kube-system",
     "kube-public",
@@ -36,7 +36,6 @@ PROTECTED_NAMESPACES = (
 
 # The complete set of things this tool is allowed to do. Four actions, chosen
 # because each is reversible by hand within a minute.
-
 RESOURCE_ACTIONS = {
     "pods/exec": "label_pod_quarantined",
     "pods/attach": "label_pod_quarantined",
@@ -48,12 +47,12 @@ RESOURCE_ACTIONS = {
 
 # A cap on how much one run may propose. The Responder must not be a better
 # weapon than the attack it is answering.
-
 MAX_TARGETS = 10
 
 
 def action_for(resource: Any) -> str | None:
     """Map a resource key to an action, matching on the tail of the key."""
+
     parts = [
         segment
         for segment in str(resource or "").split("/")
@@ -74,6 +73,7 @@ def split_target(target: Any) -> tuple[str, str]:
 
     Cluster-scoped objects carry no namespace.
     """
+
     text = str(target or "")
 
     if "/" not in text:
@@ -94,6 +94,7 @@ def decision(
     detail: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build one decision, shaped to the columns of the Dead Man's Chest."""
+
     return {
         "principal": verdict.get("principal") or "unknown",
         "finding_kind": verdict.get("kind") or "unknown",
@@ -115,6 +116,7 @@ def plan(
     max_targets: int = MAX_TARGETS,
 ) -> list[dict[str, Any]]:
     """Return one decision per verdict, or one per named target."""
+
     if mode not in MODES:
         raise ValueError("unknown mode: {}".format(mode))
 
@@ -158,7 +160,12 @@ def plan(
             continue
 
         source = verdict.get("target_source") or "finding"
-        targets = [item for item in (verdict.get("objects") or []) if item]
+
+        targets = [
+            item
+            for item in (verdict.get("objects") or [])
+            if item
+        ]
 
         if not targets:
             decisions.append(
@@ -217,7 +224,27 @@ def plan(
                 )
                 continue
 
-            decisions.append(decision(verdict, action, target, OUTCOME_PLANNED, "planned from {} evidence".format(source), mode, {"namespace": namespace, "name": name, "resource": resource, "target_source": source})
+            evidence = {
+                "namespace": namespace,
+                "name": name,
+                "resource": resource,
+                "target_source": source,
+                "rule_override": bool(
+                    verdict.get("rule_override")
+                ),
+                "model_assessment": verdict.get("model_assessment"),
+            }
+
+            decisions.append(
+                decision(
+                    verdict,
+                    action,
+                    target,
+                    OUTCOME_PLANNED,
+                    "planned from {} evidence".format(source),
+                    mode,
+                    evidence,
+                )
             )
 
             planned += 1
