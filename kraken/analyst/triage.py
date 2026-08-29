@@ -27,6 +27,7 @@ import json
 from math import floor
 import re
 from typing import Callable, Iterable
+from policy import ACTIONABLE, authority_note, override_for
 
 
 # Verified against attack.mitre.org. Keep this table small and curated. A long
@@ -318,7 +319,29 @@ def unclassified(finding: dict, reason: str) -> dict:
 
     Severity is carried through untouched, so a failed triage never downgrades
     or hides something the detector considered serious.
+
+    The structural rules still apply on this path. Authority to act cannot
+    depend on the model replying coherently, or an unparseable reply would be
+    enough to switch the Responder off for the finding that needed it most.
     """
+    authority = override_for(finding)
+    if authority is None:
+        return {
+            "kind": finding.get("kind"),
+            "principal": finding.get("principal"),
+            "resource": finding.get("resource"),
+            "objects": finding.get("objects") or [],
+            "severity": finding.get("severity"),
+            "technique_id": None,
+            "technique_name": None,
+            "tactic": None,
+            "assessment": "needs_review",
+            "confidence": "low",
+            "rule_override": False,
+            "model_assessment": None,
+            "rationale": reason,
+            "triaged": False,
+        }
     return {
         "kind": finding.get("kind"),
         "principal": finding.get("principal"),
@@ -328,9 +351,11 @@ def unclassified(finding: dict, reason: str) -> dict:
         "technique_id": None,
         "technique_name": None,
         "tactic": None,
-        "assessment": "needs_review",
-        "confidence": "low",
-        "rationale": reason,
+        "assessment": ACTIONABLE,
+        "confidence": "high",
+        "rule_override": True,
+        "model_assessment": None,
+        "rationale": clip(authority_note(authority, "nothing usable") + " " + reason),
         "triaged": False,
     }
 
@@ -385,8 +410,8 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
     # owns what we know, the model owns only the interpretation.
     if finding.get("kind") == "unknown_principal" and confidence == "high":
         confidence = "medium"
-
     rationale = clip(" ".join(str(document.get("rationale", "")).split()))
+    model_assessment = assessment
     floor, reasons = hard_indicators(finding)
     if floor == "likely_malicious" and assessment != "likely_malicious":
         assessment = "likely_malicious"
@@ -396,6 +421,19 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
         confidence = "medium"
     if reasons:
         rationale = clip("structural rule: " + "; ".join(reasons) + ". model said: " + rationale)
+
+    # The rules may act without the model's agreement on a small explicit set of
+    # structural conditions. See policy.py for the case that produced this: a
+    # live grant of cluster admin, assessed as routine administration, capped at
+    # needs_review by the weaker of two matching rules, and left in place until
+    # the cluster was destroyed. Nothing below can lower an assessment.
+    authority = override_for(finding) if assessment != ACTIONABLE else None
+    if authority is not None:
+        assessment = ACTIONABLE
+        confidence = "high"
+        rationale = clip(authority_note(authority, model_assessment) + " " + rationale)
+
+        
     entry = TECHNIQUES[identifier]
     return {
         "kind": finding.get("kind"),
@@ -408,6 +446,8 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
         "tactic": entry["tactic"],
         "assessment": assessment,
         "confidence": confidence,
+        "rule_override": authority is not None,
+        "model_assessment": model_assessment,
         "rationale": rationale,
         "triaged": True,
     }

@@ -447,6 +447,13 @@ check(kept["confidence"] == "high", "other kinds may still be highly confident")
 for v in verdicts + [good, smuggled, resilient, self_diag, verdict, capped, kept]:
     check(set(v.keys()) == expected_keys, "verdict shape is uniform")
 
+# The structural rules still apply when the model's reply is unusable, because
+# authority to act must not depend on the model answering coherently.
+blocked = unclassified({"kind": "new_resource", "principal": "arn:aws:iam::1:user/dev", "resource": "rbac.authorization.k8s.io/clusterrolebindings", "verbs": ["create"], "severity": "high"}, "model returned nothing usable")
+check(blocked["assessment"] == "likely_malicious", "an unusable reply does not disarm the structural rules")
+check(blocked["rule_override"] is True, "the override is recorded on the unclassified path too")
+check(unclassified(VOLUME_SPIKE, "r")["assessment"] == "needs_review", "an ordinary finding is still left for a human")
+
 check(json.dumps(verdicts) is not None, "verdicts are JSON serialisable")
 
 print(f"{checks} assertions passed")
