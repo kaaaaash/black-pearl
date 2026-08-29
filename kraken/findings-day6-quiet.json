@@ -1,0 +1,28 @@
+{
+  "baseline_window": {
+    "end": "2026-08-23T12:29:29.200526+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 120,
+    "start": "2026-08-23T10:29:29.200526+00:00",
+    "streams": [
+      "kube-apiserver-audit-201bcd9402dc938b65e614f3a5b8c2a5",
+      "kube-apiserver-audit-37ea8aef988d33e39042232f5202e445",
+      "kube-apiserver-audit-48a2333a6b033a044472acfdc8a17109",
+      "kube-apiserver-audit-5ce0386ca18b82a80c0d58b4d51fdc59"
+    ]
+  },
+  "current_window": {
+    "end": "2026-08-23T12:33:53.765481+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 15,
+    "start": "2026-08-23T12:18:53.765481+00:00",
+    "streams": [
+      "kube-apiserver-audit-201bcd9402dc938b65e614f3a5b8c2a5",
+      "kube-apiserver-audit-37ea8aef988d33e39042232f5202e445",
+      "kube-apiserver-audit-48a2333a6b033a044472acfdc8a17109",
+      "kube-apiserver-audit-5ce0386ca18b82a80c0d58b4d51fdc59"
+    ]
+  },
+  "findings": [],
+  "generated_at": "2026-08-23T12:34:02.528199+00:00"
+}
