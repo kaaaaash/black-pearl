@@ -31,7 +31,7 @@ EXIT_BAD_VERDICTS = 2
 EXIT_CHAIN_BROKEN = 3
 
 OUTCOMES = ("planned", "refused", "succeeded", "failed")
-
+from responder.notify import notify, webhook_url
 
 def load_verdicts(path: str) -> list[dict[str, Any]]:
     """Read a verdicts file. The Analyst writes a list."""
@@ -246,6 +246,16 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         print("wrote {}".format(args.out))
+    # Announcing the run comes last and cannot change its outcome. A Slack
+    # outage is not a failed containment, so nothing here touches the exit code
+    # and nothing here raises. Results are appended to decisions so that an
+    # execute run announces what happened as well as what was intended.
+    announcement = notify({"run_id": run_id, "mode": args.mode, "decisions": list(decisions) + list(results)})
+
+    if announcement["sent"]:
+        print("slack: {}".format(announcement["reason"]))
+    elif webhook_url():
+        print("slack: not announced, {}".format(announcement["reason"]))
 
     if not chain["intact"]:
         print(
