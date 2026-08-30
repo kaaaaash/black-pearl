@@ -1,0 +1,3 @@
+NAME                   READY   STATUS    RESTARTS   AGE   LABELS
+web-76bc76d7dc-484xr   1/1     Running   0          81m   app=web,pod-template-hash=76bc76d7dc,quarantine=true
+web-76bc76d7dc-7v6lk   1/1     Running   0          81m   app=web,pod-template-hash=76bc76d7dc

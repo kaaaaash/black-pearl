@@ -1,0 +1,75 @@
+{
+  "baseline_window": {
+    "end": "2026-08-30T12:41:16.509135+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 30,
+    "start": "2026-08-30T12:11:16.509135+00:00",
+    "streams": [
+      "kube-apiserver-audit-2ae59432fc556f9c2b13ef73d60c35a2",
+      "kube-apiserver-audit-3ab0ffd3f7f7524d456ceb2e75598b50"
+    ]
+  },
+  "current_window": {
+    "end": "2026-08-30T13:02:57.895224+00:00",
+    "log_group": "/aws/eks/black-pearl/cluster",
+    "minutes": 5,
+    "start": "2026-08-30T12:57:57.895224+00:00",
+    "streams": [
+      "kube-apiserver-audit-2ae59432fc556f9c2b13ef73d60c35a2",
+      "kube-apiserver-audit-3ab0ffd3f7f7524d456ceb2e75598b50",
+      "kube-apiserver-audit-ae8f0e1a580dbc5260ab7c3413929d26",
+      "kube-apiserver-audit-b17bc7e57654b70691eea41771541c94"
+    ]
+  },
+  "findings": [
+    {
+      "count": 1,
+      "detail": "touched 'pods/exec' 1 times, never seen in baseline",
+      "kind": "new_resource",
+      "objects": [
+        "default/web-76bc76d7dc-484xr"
+      ],
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "resource": "pods/exec",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "count": 1,
+      "detail": "touched 'rbac.authorization.k8s.io/clusterrolebindings' 1 times, never seen in baseline",
+      "kind": "new_resource",
+      "objects": [
+        "cluster-scoped/demo-escalate"
+      ],
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+      "severity": "high",
+      "verbs": [
+        "create",
+        "get",
+        "list"
+      ]
+    },
+    {
+      "count": 1,
+      "detail": "used 'create' 1 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "severity": "medium",
+      "verb": "create"
+    },
+    {
+      "count": 2,
+      "detail": "used 'get' 2 times, never seen in baseline",
+      "kind": "new_verb",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "severity": "medium",
+      "verb": "get"
+    }
+  ],
+  "generated_at": "2026-08-30T13:03:00.753930+00:00"
+}

@@ -1,0 +1,122 @@
+{
+  "chain": {
+    "broken_at": null,
+    "intact": true,
+    "note": "chain intact",
+    "rows_checked": 38
+  },
+  "decisions": [
+    {
+      "action": "label_pod_quarantined",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "model_assessment": "benign_expected",
+        "name": "web-76bc76d7dc-484xr",
+        "namespace": "default",
+        "resource": "pods/exec",
+        "rule_override": false,
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "planned",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "planned from finding evidence",
+      "target": "default/web-76bc76d7dc-484xr",
+      "technique_id": "T1609"
+    },
+    {
+      "action": "revoke_cluster_role_binding",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "model_assessment": "benign_expected",
+        "name": "demo-escalate",
+        "namespace": "cluster-scoped",
+        "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+        "rule_override": true,
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "planned",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "planned from finding evidence",
+      "target": "cluster-scoped/demo-escalate",
+      "technique_id": "T1098"
+    },
+    {
+      "action": "none",
+      "assessment": "benign_expected",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_verb",
+      "mode": "execute",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment benign_expected is not actionable",
+      "target": "none",
+      "technique_id": "T1610"
+    },
+    {
+      "action": "none",
+      "assessment": "benign_expected",
+      "confidence": "medium",
+      "detail": {},
+      "finding_kind": "new_verb",
+      "mode": "execute",
+      "outcome": "refused",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "assessment benign_expected is not actionable",
+      "target": "none",
+      "technique_id": "T1069"
+    }
+  ],
+  "mode": "execute",
+  "results": [
+    {
+      "action": "label_pod_quarantined",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "command": "kubectl label pod web-76bc76d7dc-484xr -n default quarantine=true --overwrite",
+        "model_assessment": "benign_expected",
+        "name": "web-76bc76d7dc-484xr",
+        "namespace": "default",
+        "resource": "pods/exec",
+        "rule_override": false,
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "succeeded",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "pod/web-76bc76d7dc-484xr not labeled",
+      "target": "default/web-76bc76d7dc-484xr",
+      "technique_id": "T1609"
+    },
+    {
+      "action": "revoke_cluster_role_binding",
+      "assessment": "likely_malicious",
+      "confidence": "high",
+      "detail": {
+        "command": "kubectl delete clusterrolebinding demo-escalate --ignore-not-found",
+        "model_assessment": "benign_expected",
+        "name": "demo-escalate",
+        "namespace": "cluster-scoped",
+        "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+        "rule_override": true,
+        "target_source": "finding"
+      },
+      "finding_kind": "new_resource",
+      "mode": "execute",
+      "outcome": "succeeded",
+      "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+      "reason": "clusterrolebinding.rbac.authorization.k8s.io \"demo-escalate\" deleted",
+      "target": "cluster-scoped/demo-escalate",
+      "technique_id": "T1098"
+    }
+  ],
+  "run_id": "37110804-ed60-4e50-bcbb-4b6522c8496e"
+}
