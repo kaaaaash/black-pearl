@@ -1,0 +1,82 @@
+[
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": "pods/exec",
+    "objects": [
+      "default/web-87d449f7d-w8sp9"
+    ],
+    "severity": "high",
+    "technique_id": "T1609",
+    "technique_name": "Container Administration Command",
+    "tactic": "Execution",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rule_override": false,
+    "model_assessment": "benign_expected",
+    "second_assessment": "needs_review",
+    "second_state": "disagreed",
+    "judges_disagree": true,
+    "rationale": "structural rule: command execution inside a running container. model said: The principal is a human builder credential, and the finding records 1 create/get/list operation on pods/exec, a verb never seen in baseline, indicating this is the first execution attempt from this identity.",
+    "triaged": true
+  },
+  {
+    "kind": "new_resource",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": "rbac.authorization.k8s.io/clusterrolebindings",
+    "objects": [
+      "cluster-scoped/demo-escalate"
+    ],
+    "severity": "high",
+    "technique_id": "T1098",
+    "technique_name": "Account Manipulation",
+    "tactic": "Persistence",
+    "assessment": "likely_malicious",
+    "confidence": "high",
+    "rule_override": true,
+    "model_assessment": "benign_expected",
+    "second_assessment": "likely_malicious",
+    "second_state": "disagreed",
+    "judges_disagree": true,
+    "rationale": "structural authority: a cluster wide role binding was created or changed using create. the model assessed this as benign_expected. structural rule: cluster wide permission change; permission change. model said: The finding shows 2 creates of clusterrolebindings by a human user principal, which is a direct match to...",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": null,
+    "objects": [],
+    "severity": "medium",
+    "technique_id": "T1610",
+    "technique_name": "Deploy Container",
+    "tactic": "Execution",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rule_override": false,
+    "model_assessment": "benign_expected",
+    "second_assessment": "needs_review",
+    "second_state": "disagreed",
+    "judges_disagree": true,
+    "rationale": "two independent models disagreed, the first said benign_expected, the second said needs_review. The finding shows a new 'create' verb used 1 time by a builder credential outside the cluster, which fits the ordinary job of creating workloads in a Kubernetes environment.",
+    "triaged": true
+  },
+  {
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+    "resource": null,
+    "objects": [],
+    "severity": "medium",
+    "technique_id": "T1069",
+    "technique_name": "Permission Groups Discovery",
+    "tactic": "Discovery",
+    "assessment": "needs_review",
+    "confidence": "medium",
+    "rule_override": false,
+    "model_assessment": "benign_expected",
+    "second_assessment": "needs_review",
+    "second_state": "disagreed",
+    "judges_disagree": true,
+    "rationale": "two independent models disagreed, the first said benign_expected, the second said needs_review. The principal 'black-pearl-builder' performed 3 'get' operations, a verb commonly used for routine cluster inspection, and the finding notes this verb was never seen in baseline, indicating this is the first observed...",
+    "triaged": true
+  }
+]

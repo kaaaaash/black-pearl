@@ -90,6 +90,17 @@ def build_message(report):
                 detail.get("model_assessment") or "nothing usable"
             )
 
+        if detail.get("judges_disagree"):
+            note += (
+                " (the judges split, the first said {}, "
+                "the second said {})"
+            ).format(
+                detail.get("model_assessment") or "nothing usable",
+                detail.get("second_assessment") or "nothing usable",
+            )
+        elif detail.get("second_state") == "unavailable":
+            note += " (the second judge was unavailable)"
+
         lines.append(
             "{} {} on {}{}".format(
                 item.get("outcome"),

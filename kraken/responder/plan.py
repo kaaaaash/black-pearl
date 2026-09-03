@@ -233,7 +233,11 @@ def plan(
                     verdict.get("rule_override")
                 ),
                 "model_assessment": verdict.get("model_assessment"),
+                "second_assessment": verdict.get("second_assessment"),
+                "second_state": verdict.get("second_state") or "not_consulted",
+                "judges_disagree": bool(verdict.get("judges_disagree")),
             }
+            
 
             decisions.append(
                 decision(
