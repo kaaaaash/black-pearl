@@ -6,10 +6,11 @@ import sys
 import urllib.error
 import tempfile
 from pathlib import Path
+from urllib.parse import urlparse
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from client import BACKOFF_SECONDS, ChatError, build_body, chat, make_caller, read_content
+from client import API_URL, BACKOFF_SECONDS, ChatError, GEMINI_HOST, build_body, chat, make_caller, read_content
 from run_triage import format_report, load_findings, summarise
 
 checks = 0
@@ -304,5 +305,92 @@ check(format_report([]) == "No findings to assess.", "empty report is explicit")
 
 # The report must never leak a credential even if one lands in a field.
 check("nvapi" not in report, "no credential in report output")
+
+# --------------------------------------------- provider routing, judge two
+
+routed = []
+
+
+def routing_opener(request, timeout=None):
+    routed.append(request)
+    return FakeResponse(OK)
+
+
+chat("p", "k", "m", opener=routing_opener, sleeper=lambda s: None)
+check(
+    urlparse(routed[0].full_url).netloc == urlparse(API_URL).netloc,
+    "the default provider is still nvidia",
+)
+first_body = json.loads(routed[0].data)
+check(
+    "chat_template_kwargs" in first_body,
+    "the nvidia body still turns thinking off",
+)
+
+chat(
+    "p",
+    "k",
+    "m",
+    opener=routing_opener,
+    sleeper=lambda s: None,
+    provider="gemini",
+)
+check(
+    urlparse(routed[1].full_url).netloc == GEMINI_HOST,
+    "gemini requests go to a different host entirely",
+)
+second_body = json.loads(routed[1].data)
+check(
+    "chat_template_kwargs" not in second_body,
+    "the nvidia only field is never sent to gemini",
+)
+check(
+    sorted(second_body)
+    == ["max_tokens", "messages", "model", "stream", "temperature"],
+    "the gemini body carries no unknown fields",
+)
+check(
+    routed[0].full_url != routed[1].full_url,
+    "the two judges are not one endpoint",
+)
+
+# A typo must not silently fall back to the first judge.
+try:
+    chat(
+        "p",
+        "k",
+        "m",
+        opener=routing_opener,
+        sleeper=lambda s: None,
+        provider="gemeni",
+    )
+    check(False, "an unknown provider must raise")
+except ChatError as error:
+    check(
+        "gemeni" in str(error),
+        "an unknown provider names itself in the error",
+    )
+
+check(
+    len(routed) == 2,
+    "an unknown provider never reaches the network",
+)
+
+# Both judges must be reachable through the one argument callable triage wants.
+second = make_caller(
+    "k",
+    "m",
+    opener=routing_opener,
+    sleeper=lambda s: None,
+    provider="gemini",
+)
+check(
+    second("prompt").startswith("{"),
+    "make_caller works for judge two",
+)
+check(
+    urlparse(routed[2].full_url).netloc == GEMINI_HOST,
+    "make_caller passes the provider through",
+)
 
 print(f"{checks} assertions passed")
