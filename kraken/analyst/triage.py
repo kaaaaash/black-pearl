@@ -89,6 +89,13 @@ TECHNIQUES: dict[str, dict[str, str]] = {
 ASSESSMENTS = ("benign_expected", "needs_review", "likely_malicious")
 CONFIDENCES = ("low", "medium", "high")
 
+# How the second judge's opinion relates to the first. "not_consulted" is the
+# default, so every verdict written before a second judge existed keeps its
+# exact meaning. "unavailable" is deliberately distinct from "agreed": the
+# second provider returned 503 under demand and 429 on quota during its first
+# hour of use, and a provider outage must never be recorded as consensus.
+JUDGE_STATES = ("agreed", "disagreed", "uncompared", "unavailable", "not_consulted")
+
 # Findings that describe the detector's own state rather than cluster activity.
 # Sending these to a model would spend a request to be told that a missing
 # field is not an intrusion.
@@ -339,6 +346,9 @@ def unclassified(finding: dict, reason: str) -> dict:
             "confidence": "low",
             "rule_override": False,
             "model_assessment": None,
+            "second_assessment": None,
+            "second_state": "not_consulted",
+            "judges_disagree": False,
             "rationale": reason,
             "triaged": False,
         }
@@ -355,6 +365,9 @@ def unclassified(finding: dict, reason: str) -> dict:
         "confidence": "high",
         "rule_override": True,
         "model_assessment": None,
+        "second_assessment": None,
+        "second_state": "not_consulted",
+        "judges_disagree": False,
         "rationale": clip(authority_note(authority, "nothing usable") + " " + reason),
         "triaged": False,
     }
@@ -448,51 +461,223 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
         "confidence": confidence,
         "rule_override": authority is not None,
         "model_assessment": model_assessment,
+        "second_assessment": None,
+        "second_state": "not_consulted",
+        "judges_disagree": False,
         "rationale": rationale,
         "triaged": True,
     }
 
 
-def triage_finding(finding: dict, call: Callable[[str], str]) -> dict:
-    """Assess one finding. `call` takes a prompt and returns the reply text.
+def triage_finding(
+    finding: dict,
+    call: Callable[[str], str],
+    second_call: Callable[[str], str] | None = None,
+) -> dict:
+    """Assess one finding.
 
-    Injecting the caller keeps this function testable without a network and
-    without an API key.
+    `call` takes a prompt and returns the reply text.
+
+    `second_call` is an optional independent judge. The second judge sees the
+    same finding and the same candidate list, but never sees the first judge's
+    answer.
     """
     if finding.get("kind") in SELF_DIAGNOSTIC_KINDS:
         return unclassified(
-            finding, "detector self-diagnostic, not cluster activity; no triage attempted"
+            finding,
+            "detector self-diagnostic, not cluster activity; no triage attempted",
         )
 
     candidates = candidates_for(finding)
     if not candidates:
-        return unclassified(finding, "no candidate techniques for this finding kind")
+        return unclassified(
+            finding,
+            "no candidate techniques for this finding kind",
+        )
+
+    verdict: dict | None = None
 
     try:
         reply = call(build_prompt(finding, candidates))
-    except Exception as error:  # noqa: BLE001 - one bad finding must not stop the run
-        return unclassified(finding, f"triage call failed: {type(error).__name__}")
+    except Exception as error:  # noqa: BLE001
+        verdict = unclassified(
+            finding,
+            f"triage call failed: {type(error).__name__}",
+        )
+    else:
+        try:
+            document = extract_json_object(reply)
+        except ValueError:
+            # One firm reminder is far cheaper than losing the finding.
+            try:
+                reply = call(build_prompt(finding, candidates) + REASK)
+            except Exception as error:  # noqa: BLE001
+                verdict = unclassified(
+                    finding,
+                    f"retry call failed: {type(error).__name__}",
+                )
+            else:
+                try:
+                    document = extract_json_object(reply)
+                except ValueError as error:
+                    verdict = unclassified(
+                        finding,
+                        f"after one retry, {error}",
+                    )
+
+        if verdict is None:
+            verdict = validate_verdict(
+                finding,
+                document,
+                candidates,
+            )
+
+    if second_call is None:
+        return verdict
+
+    assessment, note = second_opinion(
+        finding,
+        candidates,
+        second_call,
+    )
+
+    return apply_second_opinion(
+        verdict,
+        assessment,
+        note,
+    )
+
+def second_opinion(
+    finding: dict,
+    candidates: list[str],
+    call: Callable[[str], str],
+) -> tuple[str | None, str]:
+    """Ask an independent model the same question and return its assessment.
+
+    The second judge sees the same finding and the same prompt, and never sees
+    the first judge's answer. An opinion shown the answer is not independent.
+
+    Only the assessment is kept. The technique mapping is discarded on
+    purpose. We already derive the mapping reliably. This judge answers one
+    question: whether the activity is dangerous.
+
+    There is no re-ask on an unreadable reply. The first judge earns a second
+    chance because losing its verdict loses the finding. Here a failure costs
+    only the second opinion, and the quota is not free.
+    """
+    try:
+        reply = call(build_prompt(finding, candidates))
+    except Exception as error:  # noqa: BLE001 - an absent second judge is not a failed run
+        return None, f"second judge unavailable: {type(error).__name__}"
 
     try:
         document = extract_json_object(reply)
     except ValueError:
-        # One firm reminder is far cheaper than losing the finding. The first
-        # live run threw away its only human credential this way, which was
-        # the single finding that most needed a considered answer.
-        try:
-            reply = call(build_prompt(finding, candidates) + REASK)
-        except Exception as error:  # noqa: BLE001 - same policy as the first call
-            return unclassified(finding, f"retry call failed: {type(error).__name__}")
-        try:
-            document = extract_json_object(reply)
-        except ValueError as error:
-            return unclassified(finding, f"after one retry, {error}")
+        return None, "second judge returned nothing readable"
 
-    return validate_verdict(finding, document, candidates)
+    assessment = str(
+        document.get("assessment", "")
+    ).strip().lower()
+
+    if assessment not in ASSESSMENTS:
+        return None, (
+            f"second judge returned unknown assessment {assessment!r}"
+        )
+
+    return assessment, ""
 
 
-def triage_all(findings: list[dict], call: Callable[[str], str]) -> list[dict]:
+def apply_second_opinion(
+    verdict: dict,
+    assessment: str | None,
+    note: str,
+) -> dict:
+    """Fold the second judge into a finished verdict.
+
+    Nothing here lowers an assessment. The rules outrank both models, so a
+    structural override already at likely_malicious stays exactly where it
+    is and simply records that two models were overruled rather than one.
+
+    Escalation runs one way. Either model calling it malicious lifts the
+    verdict, and disagreement between independent judges is recorded so a
+    human can inspect it.
+    """
+    if assessment is None:
+        verdict["second_state"] = "unavailable"
+        # The note goes first. clip trims the tail, and the fact that a judge
+        # was never heard from outranks the other judge's prose. Measured: at
+        # 315 and 313 characters against a 320 limit, the appended note was
+        # cut off the two findings that mattered most.
+        verdict["rationale"] = clip(
+            note + " " + verdict["rationale"]
+        )
+        return verdict
+
+    verdict["second_assessment"] = assessment
+
+    first = verdict.get("model_assessment")
+
+    if first is None:
+        # The first judge said nothing usable, so there is nothing here to
+        # agree or disagree with. Recording this as agreement would put a
+        # concurrence in the ledger that never happened. The second opinion is
+        # kept and left uncompared, and may still escalate below.
+        disagree = False
+        verdict["judges_disagree"] = False
+        verdict["second_state"] = "uncompared"
+    else:
+        disagree = assessment != first
+        verdict["judges_disagree"] = disagree
+        verdict["second_state"] = "disagreed" if disagree else "agreed"
+
+    if assessment == ACTIONABLE and verdict["assessment"] != ACTIONABLE:
+        verdict["assessment"] = ACTIONABLE
+        verdict["confidence"] = "high"
+        verdict["rationale"] = clip(
+            "the second judge assessed this as likely_malicious while "
+            "the first said "
+            + str(first)
+            + ". "
+            + verdict["rationale"]
+        )
+
+    elif disagree and verdict["assessment"] == "benign_expected":
+        verdict["assessment"] = "needs_review"
+        verdict["confidence"] = "medium"
+        verdict["rationale"] = clip(
+            "two independent models disagreed, the first said "
+            + str(first)
+            + ", the second said "
+            + assessment
+            + ". "
+            + verdict["rationale"]
+        )
+
+    elif not disagree and assessment == "benign_expected":
+        verdict["rationale"] = clip(
+            "two independent models both assessed this as benign_expected. "
+            + verdict["rationale"]
+        )
+
+    return verdict
+
+
+def triage_all(
+    findings: list[dict],
+    call: Callable[[str], str],
+    second_call: Callable[[str], str] | None = None,
+) -> list[dict]:
     """Assess every finding, worst first, so the report reads top down."""
     order = {"high": 0, "medium": 1, "low": 2}
-    ranked = sorted(findings, key=lambda f: order.get(f.get("severity"), 3))
-    return [triage_finding(finding, call) for finding in ranked]
+    ranked = sorted(
+        findings,
+        key=lambda f: order.get(f.get("severity"), 3),
+    )
+    return [
+        triage_finding(
+            finding,
+            call,
+            second_call,
+        )
+        for finding in ranked
+    ]

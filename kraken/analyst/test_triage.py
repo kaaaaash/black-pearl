@@ -456,4 +456,216 @@ check(unclassified(VOLUME_SPIKE, "r")["assessment"] == "needs_review", "an ordin
 
 check(json.dumps(verdicts) is not None, "verdicts are JSON serialisable")
 
+# --------------------------------------------------------- the second judge
+# An independent model, from a different provider, asked the same question.
+# Fixtures are local so this block does not depend on the ones above.
+
+SECOND_FINDING = {
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::1:user/dev",
+    "resource": "pods",
+    "verbs": ["create"],
+    "severity": "medium",
+    "count": 1,
+    "detail": "created pods, a verb not seen in the baseline",
+}
+
+EXEC_FINDING = {
+    "kind": "new_verb",
+    "principal": "arn:aws:iam::1:user/dev",
+    "resource": "pods/exec",
+    "verbs": ["create"],
+    "severity": "high",
+    "count": 1,
+    "detail": "create on pods/exec",
+}
+
+FIRST_BENIGN = (
+    '{"technique_id": "T1610", '
+    '"assessment": "benign_expected", '
+    '"confidence": "high", '
+    '"rationale": "routine work"}'
+)
+
+SECOND_ALARMED = (
+    '{"technique_id": "T1610", '
+    '"assessment": "likely_malicious", '
+    '"confidence": "high", '
+    '"rationale": "not routine at all"}'
+)
+
+SECOND_BENIGN = (
+    '{"technique_id": "T1610", '
+    '"assessment": "benign_expected", '
+    '"confidence": "high", '
+    '"rationale": "ordinary work"}'
+)
+
+shown = []
+
+
+def watching_second(prompt):
+    shown.append(prompt)
+    return SECOND_ALARMED
+
+
+split = triage_finding(
+    SECOND_FINDING,
+    lambda prompt: FIRST_BENIGN,
+    watching_second,
+)
+
+check(
+    split["assessment"] == "likely_malicious",
+    "either judge calling it malicious escalates",
+)
+check(
+    split["model_assessment"] == "benign_expected",
+    "the first judge's own words are preserved",
+)
+check(
+    split["second_assessment"] == "likely_malicious",
+    "the second judge's own words are recorded",
+)
+check(
+    split["second_state"] == "disagreed",
+    "a split between judges is recorded as a split",
+)
+check(
+    split["judges_disagree"] is True,
+    "the war room can filter on disagreement",
+)
+check(
+    FIRST_BENIGN not in shown[0],
+    "the second judge is never shown the first judge's answer",
+)
+
+
+agreed = triage_finding(
+    SECOND_FINDING,
+    lambda prompt: FIRST_BENIGN,
+    lambda prompt: SECOND_BENIGN,
+)
+
+check(
+    agreed["second_state"] == "agreed",
+    "agreement is recorded as agreement",
+)
+check(
+    agreed["judges_disagree"] is False,
+    "agreement is not a split",
+)
+check(
+    agreed["assessment"] == "benign_expected",
+    "two benign judges do not invent a threat",
+)
+
+
+def dead_second(prompt):
+    raise RuntimeError("provider returned 503")
+
+
+absent = triage_finding(
+    SECOND_FINDING,
+    lambda prompt: FIRST_BENIGN,
+    dead_second,
+)
+
+check(
+    absent["second_state"] == "unavailable",
+    "an unreachable judge is unavailable, never agreed",
+)
+check(
+    absent["judges_disagree"] is False,
+    "a provider outage is not a disagreement",
+)
+check(
+    absent["second_assessment"] is None,
+    "no opinion is recorded when none was given",
+)
+check(
+    absent["assessment"] == "benign_expected",
+    "an outage does not change the verdict",
+)
+
+
+junk = triage_finding(
+    SECOND_FINDING,
+    lambda prompt: FIRST_BENIGN,
+    lambda prompt: '{"assessment": "probably fine"}',
+)
+
+check(
+    junk["second_state"] == "unavailable",
+    "an assessment outside the closed set is not an opinion",
+)
+
+
+# The second judge gets one call and no re-ask.
+counted = []
+
+triage_finding(
+    SECOND_FINDING,
+    lambda prompt: FIRST_BENIGN,
+    lambda prompt: counted.append(1) or SECOND_BENIGN,
+)
+
+check(
+    len(counted) == 1,
+    "the second judge is asked exactly once",
+)
+
+
+# With no usable first opinion there is nothing to agree with.
+uncompared = triage_finding(
+    SECOND_FINDING,
+    lambda prompt: "no json here",
+    lambda prompt: SECOND_BENIGN,
+)
+
+check(
+    uncompared["model_assessment"] is None,
+    "an unusable first reply leaves no first assessment",
+)
+check(
+    uncompared["second_state"] == "uncompared",
+    "a second opinion with nothing to compare is uncompared",
+)
+check(
+    uncompared["judges_disagree"] is False,
+    "uncompared is not a disagreement",
+)
+
+
+# The rules outrank both models, together, every time.
+overruled = triage_finding(
+    EXEC_FINDING,
+    lambda prompt: FIRST_BENIGN,
+    lambda prompt: SECOND_BENIGN,
+)
+
+check(
+    overruled["assessment"] == "likely_malicious",
+    "a structural rule outranks two agreeing models",
+)
+check(
+    overruled["second_assessment"] == "benign_expected",
+    "the ledger records that two models were overruled",
+)
+
+
+for v in [
+    split,
+    agreed,
+    absent,
+    junk,
+    uncompared,
+    overruled,
+]:
+    check(
+        set(v.keys()) == expected_keys,
+        "second judge verdicts keep the uniform shape",
+    )
+
+
 print(f"{checks} assertions passed")

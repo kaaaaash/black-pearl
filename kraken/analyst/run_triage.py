@@ -23,6 +23,13 @@ from triage import triage_all  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
+# The second judge gets a wider ceiling than the first. Its reply is discarded
+# unless it parses, and a JSON object truncated part way through a string does
+# not parse, so a tight budget would quietly turn a working judge into an
+# absent one. This was measured: the same model returned an empty string at one
+# ceiling and a complete answer at a larger one.
+SECOND_MAX_TOKENS = 2048
+
 
 def load_findings(path: Path) -> list[dict]:
     """Read a findings file, accepting either a bare list or detect.py's object."""
@@ -97,6 +104,11 @@ def main() -> int:
     parser.add_argument("--findings", default=str(REPO_ROOT / "kraken" / "findings.json"))
     parser.add_argument("--out", default=None)
     parser.add_argument(
+        "--second-judge",
+        action="store_true",
+        help="Also ask an independent model from another provider. Needs GEMINI_API_KEY and GEMINI_MODEL in .env.",
+    )
+    parser.add_argument(
         "--max-tokens",
         type=int,
         default=256,
@@ -122,11 +134,23 @@ def main() -> int:
         print("NVIDIA_API_KEY or NVIDIA_MODEL missing from .env")
         return 1
 
+    second_call = None
+    if arguments.second_judge:
+        second_key = env.get("GEMINI_API_KEY", "").strip()
+        second_model = env.get("GEMINI_MODEL", "").strip()
+        if not second_key or not second_model:
+            print("--second-judge needs GEMINI_API_KEY and GEMINI_MODEL in .env")
+            return 1
+        second_call = make_caller(second_key, second_model, max_tokens=SECOND_MAX_TOKENS, provider="gemini")
+        print(f"second judge: {second_model}")
+
     print(f"assessing {len(findings)} findings with {model}")
     started = time.monotonic()
     try:
         verdicts = triage_all(
-            findings, make_caller(api_key, model, max_tokens=arguments.max_tokens)
+            findings,
+            make_caller(api_key, model, max_tokens=arguments.max_tokens),
+            second_call,
         )
     except ChatError as error:
         print(f"the model endpoint is unusable: {error}")
