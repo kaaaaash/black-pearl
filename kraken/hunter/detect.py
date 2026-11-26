@@ -211,6 +211,7 @@ def index_principals(
                 "verbs": Counter(),
                 "resources": Counter(),
                 "objects": Counter(),
+                "granted_roles": Counter(),
                 "source_ips": Counter(),
                 "response_codes": Counter(),
             },
@@ -230,6 +231,7 @@ def index_principals(
         profile["resources"].update(entry.get("resources") or entry.get("top_resources", {}))
 
         profile["objects"].update(entry.get("objects", {}))
+        profile["granted_roles"].update(entry.get("granted_roles", {}))
 
         profile["source_ips"].update(
             entry.get("source_ips", {})
@@ -361,7 +363,11 @@ def analyse(
         candidates = sorted(set(profile["resources"]) - set(prior_resources)) if eligible else []
         for resource in [item for item in candidates if resource_is_sensitive(item)]:
             examples = sorted(key.split("|", 1)[1] for key in profile["objects"] if key.split("|", 1)[0] == resource)
-            findings.append(finding("high", "new_resource", name, "touched '{}' {} times, never seen in baseline".format(resource, profile["resources"][resource]), {"resource": resource, "count": profile["resources"][resource], "verbs": sorted(profile["verbs"]), "objects": examples[:5]}))
+            granted_roles = sorted(key.split("|", 1)[1] for key in profile["granted_roles"] if key.split("|", 1)[0] == resource)
+            detail = "touched '{}' {} times, never seen in baseline".format(resource, profile["resources"][resource])
+            if granted_roles:
+                detail += "; granted role(s): " + ", ".join(granted_roles[:5])
+            findings.append(finding("high", "new_resource", name, detail, {"resource": resource, "count": profile["resources"][resource], "verbs": sorted(profile["verbs"]), "objects": examples[:5], "granted_roles": granted_roles[:5]}))
 
         # New source IPs.
         if ip_signal_is_meaningful(name):

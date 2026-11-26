@@ -21,7 +21,13 @@ import os
 import subprocess
 from typing import Any, Callable
 
-from responder.plan import PROTECTED_NAMESPACES, split_target
+from responder.plan import (
+    PROTECTED_NAMESPACES,
+    iam_user_name,
+    split_target,
+    valid_iam_access_key_id,
+    valid_iam_user_name,
+)
 
 
 KILL_SWITCH = "RESPONDER_ENABLED"
@@ -32,6 +38,7 @@ COMMAND_TIMEOUT_SECONDS = 20
 KUBECTL = "kubectl"
 
 OUTCOME_SUCCEEDED = "succeeded"
+OUTCOME_UNCHANGED = "unchanged"
 OUTCOME_FAILED = "failed"
 OUTCOME_REFUSED = "refused"
 
@@ -43,6 +50,7 @@ ALLOWED_ACTIONS = (
     "delete_pod",
     "revoke_cluster_role_binding",
     "cordon_node",
+    "deactivate_iam_access_key",
 )
 
 
@@ -58,6 +66,7 @@ def command_for(
     action: str,
     namespace: str,
     name: str,
+    access_key_id: str | None = None,
 ) -> list[str] | None:
     """Build the command for an action, or None if the action is not allowed.
 
@@ -104,7 +113,51 @@ def command_for(
             name,
         ]
 
+    if action == "deactivate_iam_access_key":
+        if namespace != "iam-user" or not valid_iam_access_key_id(access_key_id):
+            return None
+        if not valid_iam_user_name(name):
+            return None
+        return [
+            "aws",
+            "iam",
+            "update-access-key",
+            "--user-name",
+            name,
+            "--access-key-id",
+            access_key_id,
+            "--status",
+            "Inactive",
+        ]
+
     return None
+
+
+def successful_outcome(
+    action: str,
+    stdout: str,
+    stderr: str = "",
+) -> str:
+    """Distinguish a confirmed no-op from a successful command.
+
+    Use kubectl's acknowledgement, not a preflight read that could race with
+    another responder. Only known, action-specific no-op output counts as
+    unchanged; unfamiliar output keeps the existing success semantics.
+    """
+    output = " ".join(
+        part.strip() for part in (stdout, stderr) if part.strip()
+    )
+    if action in ("delete_pod", "revoke_cluster_role_binding"):
+        # --ignore-not-found may be silent or acknowledge the absent object.
+        if not output or "not found" in output.lower():
+            return OUTCOME_UNCHANGED
+    elif action == "label_pod_quarantined":
+        if output.startswith("pod/") and output.endswith(" not labeled"):
+            return OUTCOME_UNCHANGED
+    elif action == "cordon_node":
+        if output.startswith("node/") and output.endswith(" already cordoned"):
+            return OUTCOME_UNCHANGED
+    return OUTCOME_SUCCEEDED
 
 
 def run_command(
@@ -172,9 +225,29 @@ def execute(
             continue
 
         action = decision.get("action") or "none"
-        namespace, name = split_target(
-            decision.get("target")
-        )
+        detail = decision.get("detail") or {}
+        access_key_id = None
+        if action == "deactivate_iam_access_key":
+            namespace = "iam-user"
+            name = iam_user_name(decision.get("principal"))
+            if (
+                name is None
+                or detail.get("iam_user_name") != name
+                or not valid_iam_access_key_id(detail.get("access_key_id"))
+                or decision.get("target") != decision.get("principal")
+            ):
+                results.append(
+                    result(
+                        decision,
+                        OUTCOME_REFUSED,
+                        "principal action requires a matching IAM user ARN "
+                        "and one exact long-term access key ID",
+                    )
+                )
+                continue
+            access_key_id = detail["access_key_id"]
+        else:
+            namespace, name = split_target(decision.get("target"))
 
         if not switch:
             results.append(
@@ -227,6 +300,7 @@ def execute(
             action,
             namespace,
             name,
+            access_key_id=access_key_id,
         )
 
         if argv is None:
@@ -244,13 +318,20 @@ def execute(
         code, out, err = runner(argv)
 
         if code == 0:
+            outcome = successful_outcome(action, out, err)
             results.append(
                 result(
                     decision,
-                    OUTCOME_SUCCEEDED,
-                    out or "completed",
+                    outcome,
+                    out or (
+                        "object already absent"
+                        if outcome == OUTCOME_UNCHANGED else "completed"
+                    ),
                     {
                         "command": " ".join(argv),
+                        "exit_code": code,
+                        "stdout": out,
+                        "stderr": err,
                     },
                 )
             )

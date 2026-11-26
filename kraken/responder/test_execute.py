@@ -88,6 +88,7 @@ check(
         "delete_pod",
         "revoke_cluster_role_binding",
         "cordon_node",
+        "deactivate_iam_access_key",
     },
     "the allowlist names all four actions",
 )
@@ -96,8 +97,43 @@ check(
     all(
         command_for(action, "default", "thing") is not None
         for action in ALLOWED_ACTIONS
+        if action != "deactivate_iam_access_key"
     ),
-    "every allowed action has a command",
+    "every Kubernetes action has a command",
+)
+
+iam_command = command_for(
+    "deactivate_iam_access_key",
+    "iam-user",
+    "security/black-pearl-builder",
+    access_key_id="AKIAIOSFODNN7EXAMPLE",
+)
+check(
+    iam_command == [
+        "aws", "iam", "update-access-key",
+        "--user-name", "security/black-pearl-builder",
+        "--access-key-id", "AKIAIOSFODNN7EXAMPLE",
+        "--status", "Inactive",
+    ],
+    "the principal action deactivates only the exact IAM user key",
+)
+check(
+    command_for(
+        "deactivate_iam_access_key",
+        "iam-user",
+        "black-pearl-builder",
+        access_key_id="ASIAIOSFODNN7EXAMPLE",
+    ) is None,
+    "temporary keys cannot reach the principal command",
+)
+check(
+    command_for(
+        "deactivate_iam_access_key",
+        "default",
+        "black-pearl-builder",
+        access_key_id="AKIAIOSFODNN7EXAMPLE",
+    ) is None,
+    "the principal command requires an IAM user target",
 )
 
 check(
@@ -220,6 +256,53 @@ check(
 
 switch_on()
 
+principal_plan = plan([
+    {
+        "kind": "new_resource",
+        "principal": "arn:aws:iam::974066991644:user/black-pearl-builder",
+        "resource": "pods/exec",
+        "objects": [],
+        "assessment": "likely_malicious",
+        "confidence": "high",
+        "access_key_id": "AKIAIOSFODNN7EXAMPLE",
+        "credential_source": "audit_log",
+    }
+])
+switch_off()
+runner = Runner()
+disabled_principal_result = execute(principal_plan, runner=runner)
+check(
+    disabled_principal_result[0]["outcome"] == "refused"
+    and runner.calls == [],
+    "the principal-level action stays behind the kill switch",
+)
+
+switch_on()
+runner = Runner(0, "", "")
+principal_result = execute(principal_plan, runner=runner)
+check(
+    principal_result[0]["outcome"] == "succeeded",
+    "the gated principal action succeeds with a fake command runner",
+)
+check(
+    runner.calls == [[
+        "aws", "iam", "update-access-key",
+        "--user-name", "black-pearl-builder",
+        "--access-key-id", "AKIAIOSFODNN7EXAMPLE",
+        "--status", "Inactive",
+    ]],
+    "the principal action sends only the planned user and key to the runner",
+)
+
+invalid_principal = dict(principal_plan[0])
+invalid_principal["principal"] = "arn:aws:sts::974066991644:assumed-role/Admin/session"
+runner = Runner()
+invalid_result = execute([invalid_principal], runner=runner)
+check(
+    invalid_result[0]["outcome"] == "refused" and runner.calls == [],
+    "the executor independently refuses role sessions",
+)
+
 runner = Runner()
 
 results = execute(
@@ -337,6 +420,47 @@ check(
         "kubectl label"
     ),
     "and the command is on the record",
+)
+
+
+# A successful idempotent no-op is a separate ledger outcome.
+
+already_labelled = Runner(0, "pod/web-1 not labeled", "")
+unchanged = execute(
+    [planned()],
+    runner=already_labelled,
+)
+
+check(
+    unchanged[0]["outcome"] == "unchanged",
+    "an already-labelled pod is not reported as newly contained",
+)
+
+check(
+    validate(unchanged) is None,
+    "the unchanged outcome is recordable",
+)
+
+already_absent = Runner(0, "", "")
+unchanged_delete = execute(
+    [planned(action="delete_pod")],
+    runner=already_absent,
+)
+
+check(
+    unchanged_delete[0]["outcome"] == "unchanged",
+    "an ignored missing pod is reported as unchanged",
+)
+
+already_cordoned = Runner(0, "node/node-1 already cordoned", "")
+unchanged_cordon = execute(
+    [planned(action="cordon_node", target="cluster-scoped/node-1")],
+    runner=already_cordoned,
+)
+
+check(
+    unchanged_cordon[0]["outcome"] == "unchanged",
+    "an already-cordoned node is reported as unchanged",
 )
 
 

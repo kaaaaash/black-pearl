@@ -21,10 +21,7 @@ fix, and would make the result impossible to reason about after the fact.
 
 from __future__ import annotations
 
-from itertools import count
-from itertools import count
 import json
-from math import floor
 import re
 from typing import Callable, Iterable
 from policy import ACTIONABLE, authority_note, override_for
@@ -325,50 +322,55 @@ def unclassified(finding: dict, reason: str) -> dict:
     """The verdict used whenever the model cannot be trusted for this finding.
 
     Severity is carried through untouched, so a failed triage never downgrades
-    or hides something the detector considered serious.
-
-    The structural rules still apply on this path. Authority to act cannot
-    depend on the model replying coherently, or an unparseable reply would be
-    enough to switch the Responder off for the finding that needed it most.
+    or hides something the detector considered serious. The structural floors
+    still apply, even though there is no model assessment to compare against.
     """
-    authority = override_for(finding)
-    if authority is None:
-        return {
-            "kind": finding.get("kind"),
-            "principal": finding.get("principal"),
-            "resource": finding.get("resource"),
-            "objects": finding.get("objects") or [],
-            "severity": finding.get("severity"),
-            "technique_id": None,
-            "technique_name": None,
-            "tactic": None,
-            "assessment": "needs_review",
-            "confidence": "low",
-            "rule_override": False,
-            "model_assessment": None,
-            "second_assessment": None,
-            "second_state": "not_consulted",
-            "judges_disagree": False,
-            "rationale": reason,
-            "triaged": False,
-        }
+    assessment = "needs_review"
+    confidence = "low"
+    rule_override = False
+    floor, reasons = hard_indicators(finding)
+
+    if floor == "likely_malicious":
+        assessment = ACTIONABLE
+        confidence = "high"
+        rule_override = True
+    elif floor == "needs_review":
+        confidence = "medium"
+        rule_override = True
+
+    rationale = reason
+    if reasons:
+        rationale = clip(
+            "structural rule: " + "; ".join(reasons) + ". " + rationale
+        )
+
+    authority = override_for(finding) if assessment != ACTIONABLE else None
+    if authority is not None:
+        assessment = ACTIONABLE
+        confidence = "high"
+        rule_override = True
+        rationale = clip(
+            authority_note(authority, "nothing usable") + " " + rationale
+        )
+
     return {
         "kind": finding.get("kind"),
         "principal": finding.get("principal"),
         "resource": finding.get("resource"),
         "objects": finding.get("objects") or [],
+        "granted_roles": finding.get("granted_roles") or [],
         "severity": finding.get("severity"),
         "technique_id": None,
         "technique_name": None,
         "tactic": None,
-        "assessment": ACTIONABLE,
-        "confidence": "high",
-        "rule_override": True,
+        "assessment": assessment,
+        "confidence": confidence,
+        "rule_override": rule_override,
         "model_assessment": None,
         "second_assessment": None,
         "second_state": "not_consulted",
         "judges_disagree": False,
-        "rationale": clip(authority_note(authority, "nothing usable") + " " + reason),
+        "rationale": rationale,
         "triaged": False,
     }
 
@@ -425,13 +427,16 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
         confidence = "medium"
     rationale = clip(" ".join(str(document.get("rationale", "")).split()))
     model_assessment = assessment
+    rule_override = False
     floor, reasons = hard_indicators(finding)
     if floor == "likely_malicious" and assessment != "likely_malicious":
         assessment = "likely_malicious"
         confidence = "high"
+        rule_override = True
     elif floor == "needs_review" and assessment == "benign_expected":
         assessment = "needs_review"
         confidence = "medium"
+        rule_override = True
     if reasons:
         rationale = clip("structural rule: " + "; ".join(reasons) + ". model said: " + rationale)
 
@@ -444,22 +449,23 @@ def validate_verdict(finding: dict, document: dict, allowed: Iterable[str]) -> d
     if authority is not None:
         assessment = ACTIONABLE
         confidence = "high"
+        rule_override = True
         rationale = clip(authority_note(authority, model_assessment) + " " + rationale)
 
-        
     entry = TECHNIQUES[identifier]
     return {
         "kind": finding.get("kind"),
         "principal": finding.get("principal"),
         "resource": finding.get("resource"),
         "objects": finding.get("objects") or [],
+        "granted_roles": finding.get("granted_roles") or [],
         "severity": finding.get("severity"),
         "technique_id": identifier,
         "technique_name": entry["name"],
         "tactic": entry["tactic"],
         "assessment": assessment,
         "confidence": confidence,
-        "rule_override": authority is not None,
+        "rule_override": rule_override,
         "model_assessment": model_assessment,
         "second_assessment": None,
         "second_state": "not_consulted",

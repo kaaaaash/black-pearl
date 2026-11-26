@@ -74,6 +74,52 @@ def resolve_from_events(
     return sorted(names)[:limit]
 
 
+def resolve_access_key_id(
+    events: Iterable[dict[str, Any]],
+    principal: str,
+    resource: str,
+) -> str | None:
+    """Return one unambiguous long-term key ID from matching audit events.
+
+    Kubernetes audit events may omit authenticator metadata. A key is only
+    returned when every matching counted event contains exactly one identical
+    ID; partial or mixed metadata must not select a credential by guesswork.
+    The planner separately rejects temporary credentials and non-user ARNs.
+    """
+    wanted = normalise_principal(principal)
+    key_ids: set[str] = set()
+    matching_events = 0
+
+    for event in events:
+        if event.get("stage") != COUNTED_STAGE:
+            continue
+
+        user = event.get("user") or {}
+        username = user.get("username")
+        if not username or (
+            username != principal
+            and normalise_principal(username) != wanted
+        ):
+            continue
+        if resource_key(event) != resource:
+            continue
+
+        matching_events += 1
+        extra = user.get("extra") or {}
+        raw = extra.get("accessKeyId") or extra.get("accesskeyid")
+        values = raw if isinstance(raw, list) else [raw]
+        values = {value for value in values if isinstance(value, str) and value}
+        if len(values) != 1:
+            return None
+        key_ids.update(values)
+        if len(key_ids) > 1:
+            return None
+
+    if matching_events == 0 or len(key_ids) != 1:
+        return None
+    return next(iter(key_ids))
+
+
 def fetch_events(cluster: str, region: str, minutes: int) -> Iterator[dict[str, Any]]:
     """Stream audit events for the last N minutes. Network only, no logic."""
 
@@ -128,6 +174,7 @@ def enrich(
     stats = {
         "attempted": len(pending),
         "resolved": 0,
+        "credentials_resolved": 0,
         "events_read": 0,
     }
 
@@ -152,7 +199,20 @@ def enrich(
         )
 
         if not found:
-            enriched.append(verdict)
+            access_key_id = resolve_access_key_id(
+                events,
+                verdict.get("principal") or "",
+                verdict["resource"],
+            )
+            if access_key_id is None:
+                enriched.append(verdict)
+                continue
+
+            updated = dict(verdict)
+            updated["access_key_id"] = access_key_id
+            updated["credential_source"] = "audit_log"
+            enriched.append(updated)
+            stats["credentials_resolved"] += 1
             continue
 
         updated = dict(verdict)

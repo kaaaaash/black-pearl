@@ -5,10 +5,8 @@ test against, including the badly behaved replies we expect in practice.
 """
 
 import json
-import json
 from pathlib import Path
 import sys
-from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -454,6 +452,20 @@ check(blocked["assessment"] == "likely_malicious", "an unusable reply does not d
 check(blocked["rule_override"] is True, "the override is recorded on the unclassified path too")
 check(unclassified(VOLUME_SPIKE, "r")["assessment"] == "needs_review", "an ordinary finding is still left for a human")
 
+cluster_admin_grant = unclassified({"kind": "new_resource", "principal": "arn:aws:iam::1:user/dev", "resource": "rbac.authorization.k8s.io/clusterrolebindings", "granted_roles": ["cluster-admin"], "detail": "granted role(s): cluster-admin", "verbs": ["create"], "severity": "high"}, "model returned nothing usable")
+check(cluster_admin_grant["assessment"] == "likely_malicious", "an explicit cluster-admin grant reaches the hard indicator")
+check(cluster_admin_grant["granted_roles"] == ["cluster-admin"], "the granted role survives Analyst triage")
+
+blocked_exec = unclassified(EXEC_FINDING, "model returned nothing usable")
+check(
+    blocked_exec["assessment"] == "likely_malicious",
+    "the NEVER_BENIGN floor survives an unusable model reply",
+)
+check(
+    blocked_exec["rule_override"] is True,
+    "the unclassified floor is marked as rule-driven",
+)
+
 check(json.dumps(verdicts) is not None, "verdicts are JSON serialisable")
 
 # --------------------------------------------------------- the second judge
@@ -534,6 +546,10 @@ check(
 check(
     split["judges_disagree"] is True,
     "the war room can filter on disagreement",
+)
+check(
+    split["rule_override"] is False,
+    "a second-judge escalation is not a rule override",
 )
 check(
     FIRST_BENIGN not in shown[0],
@@ -649,8 +665,52 @@ check(
     "a structural rule outranks two agreeing models",
 )
 check(
+    overruled["rule_override"] is True,
+    "a NEVER_BENIGN floor escalation is marked as rule-driven",
+)
+check(
+    overruled["model_assessment"] == "benign_expected",
+    "the floor metadata preserves the first model assessment",
+)
+check(
     overruled["second_assessment"] == "benign_expected",
     "the ledger records that two models were overruled",
+)
+check(
+    overruled["second_state"] == "agreed",
+    "the floor does not turn two agreeing judges into a disagreement",
+)
+
+# A lower floor gets the same metadata treatment, but only when it raises the
+# model's assessment. This protects the shared rule_override contract rather
+# than special-casing NEVER_BENIGN.
+PUBLIC_FINDING = {
+    **VOLUME_SPIKE,
+    "public_addresses": ["198.51.100.20"],
+}
+review_floor = triage_finding(
+    PUBLIC_FINDING,
+    lambda prompt: (
+        '{"technique_id": "T1613", "assessment": "benign_expected", '
+        '"confidence": "high", "rationale": "routine access"}'
+    ),
+)
+check(
+    review_floor["assessment"] == "needs_review",
+    "a needs_review floor still raises a benign model",
+)
+check(
+    review_floor["rule_override"] is True,
+    "a needs_review floor escalation is marked as rule-driven",
+)
+
+already_malicious = triage_finding(
+    EXEC_FINDING,
+    lambda prompt: SECOND_ALARMED,
+)
+check(
+    already_malicious["rule_override"] is False,
+    "a model that already reaches the floor is not overruled",
 )
 
 

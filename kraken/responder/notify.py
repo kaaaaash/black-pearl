@@ -33,7 +33,7 @@ MAX_LINES = 12
 
 # Outcomes worth waking somebody for. A refusal is a decision not to touch the
 # cluster, which belongs in the ledger rather than in a notification.
-ANNOUNCED_OUTCOMES = ("planned", "succeeded", "failed")
+ANNOUNCED_OUTCOMES = ("planned", "succeeded", "unchanged", "failed")
 
 
 def webhook_url(environ=None):
@@ -123,23 +123,23 @@ def build_message(report):
 def post(url, message, opener=None):
     """Post to Slack and convert every transport failure into a result."""
 
-    payload = json.dumps({"text": message}).encode("utf-8")
-
-    request = urllib.request.Request(
-        url,
-        data=payload,
-        headers={"Content-Type": "application/json"},
-        method="POST",
-    )
-
     send = opener or urllib.request.urlopen
 
     try:
+        request = urllib.request.Request(
+            url,
+            data=json.dumps({"text": message}).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
         with send(request, timeout=TIMEOUT_SECONDS) as response:
+            status = getattr(response, "status", None)
+            accepted = isinstance(status, int) and 200 <= status < 300
             return {
-                "sent": True,
-                "reason": "slack accepted the message, status {}".format(
-                    getattr(response, "status", "unknown")
+                "sent": accepted,
+                "reason": "slack {} the message, status {}".format(
+                    "accepted" if accepted else "did not accept",
+                    status if isinstance(status, int) else "unknown",
                 ),
             }
 
@@ -149,16 +149,14 @@ def post(url, message, opener=None):
             "reason": "slack returned status {}".format(error.code),
         }
 
-    except urllib.error.URLError as error:
+    except Exception as error:
+        # Transport and malformed-URL exceptions can include the credential
+        # in their text. Persist only the exception type in the run report.
         return {
             "sent": False,
-            "reason": "slack unreachable: {}".format(error.reason),
-        }
-
-    except OSError as error:
-        return {
-            "sent": False,
-            "reason": "slack unreachable: {}".format(error),
+            "reason": "slack notification failed: {}".format(
+                type(error).__name__
+            ),
         }
 
 

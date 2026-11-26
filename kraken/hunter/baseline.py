@@ -221,6 +221,7 @@ class Baseline:
                 "verbs": Counter(),
                 "resources": Counter(),
                 "objects": Counter(),
+                "granted_roles": Counter(),
                 "namespaces": Counter(),
                 "source_ips": Counter(),
                 "response_codes": Counter(),
@@ -293,6 +294,15 @@ class Baseline:
             if identity:
                 profile["objects"][f"{resource}|{identity}"] += 1
 
+        # Preserve the role named in RBAC binding create/update bodies. EKS
+        # RequestResponse audit events include requestObject for these APIs;
+        # absent or malformed bodies simply provide no role evidence.
+        if object_ref.get("resource") in ("rolebindings", "clusterrolebindings"):
+            role_ref = (event.get("requestObject") or {}).get("roleRef") or {}
+            role_name = role_ref.get("name")
+            if isinstance(role_name, str) and role_name.strip():
+                profile["granted_roles"][f"{resource}|{role_name.strip()}"] += 1
+
     def to_dict(
         self,
         window: dict[str, Any],
@@ -317,6 +327,7 @@ class Baseline:
                 "objects": dict(
                     p["objects"].most_common(top)
                 ),
+                "granted_roles": dict(p["granted_roles"].most_common(top)),
                 "namespaces": dict(
                     p["namespaces"].most_common(top)
                 ),

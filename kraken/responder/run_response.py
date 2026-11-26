@@ -17,11 +17,13 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import uuid
 from pathlib import Path
 from typing import Any
 
-from chest.ledger import Chest, ChestUnavailable, database_url
+from chest.ledger import Chest, ChestUnavailable, OUTCOMES, database_url
 from responder.execute import execute
+from responder.notify import notify
 from responder.plan import MAX_TARGETS, plan
 from responder.record import record_all
 
@@ -29,9 +31,7 @@ from responder.record import record_all
 EXIT_CHEST_UNAVAILABLE = 1
 EXIT_BAD_VERDICTS = 2
 EXIT_CHAIN_BROKEN = 3
-
-OUTCOMES = ("planned", "refused", "succeeded", "failed")
-from responder.notify import notify, webhook_url
+EXIT_RESOLUTION_FAILED = 4
 
 def load_verdicts(path: str) -> list[dict[str, Any]]:
     """Read a verdicts file. The Analyst writes a list."""
@@ -41,7 +41,7 @@ def load_verdicts(path: str) -> list[dict[str, Any]]:
     if isinstance(loaded, dict) and isinstance(
         loaded.get("verdicts"), list
     ):
-        return loaded["verdicts"]
+        loaded = loaded["verdicts"]
 
     if not isinstance(loaded, list):
         raise ValueError(
@@ -49,6 +49,18 @@ def load_verdicts(path: str) -> list[dict[str, Any]]:
                 type(loaded).__name__
             )
         )
+
+    for index, verdict in enumerate(loaded):
+        if not isinstance(verdict, dict):
+            raise ValueError("verdict {} must be an object".format(index))
+        objects = verdict.get("objects")
+        if objects is not None and (
+            not isinstance(objects, list)
+            or any(not isinstance(item, str) for item in objects)
+        ):
+            raise ValueError(
+                "verdict {} objects must be a list of names".format(index)
+            )
 
     return loaded
 
@@ -153,10 +165,32 @@ def main(argv: list[str] | None = None) -> int:
 
     parser.add_argument(
         "--out",
-        help="write the decisions to this file as JSON",
+        help="write the complete run report to this file as JSON",
+    )
+    parser.add_argument(
+        "--resolve-targets",
+        action="store_true",
+        help="look up unnamed targets in the CloudWatch audit log (opt-in)",
+    )
+    parser.add_argument(
+        "--cluster",
+        help="EKS cluster whose audit log should be queried",
+    )
+    parser.add_argument("--region", default="ap-south-1")
+    parser.add_argument(
+        "--minutes",
+        type=int,
+        default=20,
+        help="audit lookup window in minutes (default: 20)",
     )
 
     args = parser.parse_args(argv)
+    if args.max_targets < 0:
+        parser.error("--max-targets must not be negative")
+    if args.minutes <= 0:
+        parser.error("--minutes must be greater than zero")
+    if args.resolve_targets and not (args.cluster or "").strip():
+        parser.error("--resolve-targets requires --cluster")
 
     try:
         verdicts = load_verdicts(args.verdicts)
@@ -174,6 +208,33 @@ def main(argv: list[str] | None = None) -> int:
         )
         return EXIT_CHEST_UNAVAILABLE
 
+    resolution = {
+        "enabled": args.resolve_targets,
+        "attempted": 0,
+        "resolved": 0,
+        "credentials_resolved": 0,
+        "events_read": 0,
+    }
+    if args.resolve_targets:
+        try:
+            # Keep AWS dependencies and network access off the default path.
+            from responder.resolve import enrich
+
+            verdicts, stats = enrich(
+                verdicts, args.cluster, args.region, args.minutes
+            )
+        except Exception as error:
+            print(
+                "target resolution failed ({}); nothing was carried out".format(
+                    type(error).__name__
+                )
+            )
+            return EXIT_RESOLUTION_FAILED
+        resolution.update(stats)
+        resolution.update(
+            cluster=args.cluster, region=args.region, minutes=args.minutes
+        )
+
     decisions = plan(
         verdicts,
         mode=args.mode,
@@ -181,16 +242,14 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     results: list[dict[str, Any]] = []
-    run_id = None
+    run_id = str(uuid.uuid4())
 
     try:
-        receipts = record_all(
+        record_all(
             decisions,
             url=url,
+            run_id=run_id,
         )
-
-        if receipts:
-            run_id = receipts[0]["run_id"]
 
         if args.mode == "execute":
             results = execute(decisions)
@@ -210,7 +269,8 @@ def main(argv: list[str] | None = None) -> int:
 
     except ChestUnavailable as error:
         print(
-            "the chest is unavailable, so nothing was carried out: {}".format(
+            "the chest is unavailable; stopping the run. "
+            "Check cluster state if execution was attempted: {}".format(
                 error
             )
         )
@@ -226,15 +286,26 @@ def main(argv: list[str] | None = None) -> int:
         )
     )
 
-    if args.out:
-        payload = {
-            "run_id": run_id,
-            "mode": args.mode,
-            "decisions": decisions,
-            "results": results,
-            "chain": chain,
-        }
+    # Notification is best effort, but its outcome belongs in the report.
+    # Invoke it even without --out so the delivery path does not depend on
+    # whether the operator requested a JSON copy.
+    announcement = notify({
+        "run_id": run_id,
+        "mode": args.mode,
+        "decisions": list(decisions) + list(results),
+    })
+    print("slack: {}".format(announcement["reason"]))
 
+    payload = {
+        "run_id": run_id,
+        "mode": args.mode,
+        "decisions": decisions,
+        "results": results,
+        "chain": chain,
+        "resolution": resolution,
+        "notification": announcement,
+    }
+    if args.out:
         Path(args.out).write_text(
             json.dumps(
                 payload,
@@ -246,17 +317,6 @@ def main(argv: list[str] | None = None) -> int:
         )
 
         print("wrote {}".format(args.out))
-    # Announcing the run comes last and cannot change its outcome. A Slack
-    # outage is not a failed containment, so nothing here touches the exit code
-    # and nothing here raises. Results are appended to decisions so that an
-    # execute run announces what happened as well as what was intended.
-    announcement = notify({"run_id": run_id, "mode": args.mode, "decisions": list(decisions) + list(results)})
-
-    if announcement["sent"]:
-        print("slack: {}".format(announcement["reason"]))
-    elif webhook_url():
-        print("slack: not announced, {}".format(announcement["reason"]))
-
     if not chain["intact"]:
         print(
             "the chest chain is broken at row {}".format(
