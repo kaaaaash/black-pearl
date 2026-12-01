@@ -1,14 +1,20 @@
-import { useState } from 'react'
-import { motion, AnimatePresence } from 'motion/react'
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
+import { motion, useReducedMotion } from 'motion/react'
+import Toolbar from './components/Toolbar'
+import { incidents } from './dashboardData'
+import { loadLocalKrakenData } from './lib/krakenApi'
 import {
-  Activity, AlertTriangle, ArrowDownRight, ArrowUpRight,
-  Bell, Box, CheckCircle2, ChevronDown, ChevronRight,
-  CircleDot, Command, Cpu, Crosshair, Database,
-  FileSearch, Fingerprint, Gauge, LayoutDashboard,
-  LockKeyhole, Menu, Network, Search, Settings2,
-  Shield, ShieldAlert, ShieldCheck, Terminal,
-  Waves, X, Zap,
+  Activity, ArrowUpRight,
+  Bell, CheckCircle2, ChevronRight,
+  Crosshair, Database, FileSearch, Fingerprint,
+  LayoutDashboard, Network, Settings2, ShieldAlert, ShieldCheck,
 } from 'lucide-react'
+
+const AbyssCore = lazy(() => import('./abyss/AbyssCore'))
+const LandingPage = lazy(() => import('./LandingPage'))
+const DashboardPage = lazy(() => import('./DashboardPages'))
+const TrustPage = lazy(() => import('./TrustPage'))
+const ProfilePage = lazy(() => import('./ProfilePage'))
 
 const navigation = [
   { label: 'Overview', icon: LayoutDashboard, section: 'COMMAND' },
@@ -20,159 +26,58 @@ const navigation = [
   { label: 'Settings', icon: Settings2 },
 ]
 
-const incidents = [
-  {
-    id: 'INC-0248',
-    title: 'Suspicious container execution',
-    target: 'payments / api-7d8f9c',
-    severity: 'CRITICAL',
-    time: '2 min ago',
-    type: 'critical',
-    technique: 'T1609',
-  },
-  {
-    id: 'INC-0247',
-    title: 'Unexpected cluster role binding',
-    target: 'cluster-scoped / elevated-binding',
-    severity: 'HIGH',
-    time: '8 min ago',
-    type: 'high',
-    technique: 'T1098',
-  },
-  {
-    id: 'INC-0246',
-    title: 'Unusual workload source address',
-    target: 'identity / worker-node-02',
-    severity: 'MEDIUM',
-    time: '14 min ago',
-    type: 'medium',
-    technique: 'T1078',
-  },
-]
+const dockTools = navigation.map((item, index) => ({
+  id: item.label,
+  label: item.label,
+  icon: item.icon,
+  shortcut: String(index + 1),
+}))
 
 const metrics = [
   {
-    label: 'THREATS DETECTED',
+    label: 'AUDIT EVENTS / 5 MIN',
+    value: '2,503',
+    change: 'AWS EKS · 30 Aug 2026',
+    icon: Activity,
+    color: 'green',
+  },
+  {
+    label: 'FINDINGS',
     value: '04',
-    change: '+2 today',
+    change: '2 high · 2 medium',
     icon: Crosshair,
     color: 'green',
   },
   {
-    label: 'HIGH SEVERITY',
+    label: 'ACTIONS VERIFIED',
     value: '02',
-    change: 'Requires attention',
-    icon: AlertTriangle,
-    color: 'red',
-  },
-  {
-    label: 'ACTIONS EXECUTED',
-    value: '02',
-    change: 'Last 24 hours',
+    change: 'Pod quarantine + binding revoke',
     icon: ShieldCheck,
     color: 'green',
   },
   {
-    label: 'LEDGER INTEGRITY',
-    value: '100%',
-    change: 'Hash chain verified',
+    label: 'LEDGER ROWS CHECKED',
+    value: '44',
+    change: 'Chain intact · 30 Aug 2026',
     icon: Fingerprint,
     color: 'green',
   },
 ]
 
-function Sidebar({ active, setActive, mobileOpen, setMobileOpen }) {
-  return (
-    <>
-      {mobileOpen && (
-        <button
-          className="mobile-backdrop"
-          aria-label="Close navigation"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+function Header({ active, onHome, onAlerts, onProfile, sourceData, profile }) {
+  const sourceLabel = sourceData?.findings
+    ? 'LOCAL HUNTER RECORDS'
+    : sourceData?.ledger
+      ? 'LOCAL LEDGER / READ ONLY'
+      : sourceData?.connected === false
+      ? 'LOCAL API OFFLINE / LAST VERIFIED RECORD'
+      : 'AWS EKS / LAST RUN · 30 AUG 2026'
 
-      <aside className={`sidebar ${mobileOpen ? 'sidebar-open' : ''}`}>
-        <div className="brand">
-          <div className="brand-mark">
-            <Waves size={21} strokeWidth={1.7} />
-          </div>
-          <div>
-            <div className="brand-name">BLACK PEARL</div>
-            <div className="brand-sub">SECURITY OPERATIONS</div>
-          </div>
-          <button
-            className="icon-button mobile-close"
-            onClick={() => setMobileOpen(false)}
-            aria-label="Close menu"
-          >
-            <X size={18} />
-          </button>
-        </div>
-
-        <div className="environment">
-          <span className="status-dot" />
-          <span>PRODUCTION ENVIRONMENT</span>
-          <ChevronDown size={13} />
-        </div>
-
-        <nav className="navigation">
-          {navigation.map((item) => {
-            const Icon = item.icon
-            return (
-              <div key={item.label}>
-                {item.section && (
-                  <div className="nav-section">{item.section}</div>
-                )}
-                <button
-                  className={`nav-item ${active === item.label ? 'nav-active' : ''}`}
-                  onClick={() => {
-                    setActive(item.label)
-                    setMobileOpen(false)
-                  }}
-                >
-                  <Icon size={17} strokeWidth={1.7} />
-                  <span>{item.label}</span>
-                  {item.label === 'Threat intelligence' && (
-                    <span className="nav-count">04</span>
-                  )}
-                </button>
-              </div>
-            )
-          })}
-        </nav>
-
-        <div className="sidebar-bottom">
-          <div className="operator-card">
-            <div className="operator-avatar">OP</div>
-            <div className="operator-info">
-              <strong>Security Operator</strong>
-              <span>ADMINISTRATOR</span>
-            </div>
-            <CircleDot size={12} className="green" />
-          </div>
-          <div className="sidebar-version mono">
-            KRAKEN CORE <span>·</span> v0.9.0
-          </div>
-        </div>
-      </aside>
-    </>
-  )
-}
-
-function Header({ active, setMobileOpen }) {
   return (
     <header className="topbar">
       <div className="topbar-left">
-        <button
-          className="icon-button mobile-menu"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open navigation"
-        >
-          <Menu size={19} />
-        </button>
         <div className="breadcrumb">
-          <span>BLACK PEARL</span>
+          <button type="button" className="dashboard-home-button" onClick={onHome}>BLACK PEARL</button>
           <ChevronRight size={13} />
           <strong>{active.toUpperCase()}</strong>
         </div>
@@ -181,13 +86,15 @@ function Header({ active, setMobileOpen }) {
       <div className="topbar-right">
         <div className="connection">
           <span className="status-dot" />
-          ALL SYSTEMS OPERATIONAL
+          {sourceLabel}
         </div>
-        <button className="icon-button notification-button" aria-label="Notifications">
+        <button type="button" className="icon-button notification-button" aria-label="Open threat intelligence" onClick={onAlerts}>
           <Bell size={18} />
           <i />
         </button>
-        <div className="topbar-avatar">OP</div>
+        <button type="button" className="topbar-avatar" onClick={onProfile} aria-label={profile ? `Open profile for ${profile.name || profile.email}` : 'Open profile and sign in'}>
+          {profile ? String(profile.name || profile.email || 'OP').split(/[\s@._-]+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join('') : 'OP'}
+        </button>
       </div>
     </header>
   )
@@ -195,12 +102,13 @@ function Header({ active, setMobileOpen }) {
 
 function MetricCard({ metric, index }) {
   const Icon = metric.icon
+  const reduceMotion = useReducedMotion()
   return (
     <motion.div
       className="panel metric-card panel-hover"
-      initial={{ opacity: 0, y: 14 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.07, duration: 0.4 }}
+      transition={{ delay: reduceMotion ? 0 : index * 0.07, duration: reduceMotion ? 0 : 0.4 }}
     >
       <div className="metric-top">
         <span>{metric.label}</span>
@@ -216,51 +124,36 @@ function MetricCard({ metric, index }) {
 }
 
 function ThreatChart() {
-  const bars = [22, 35, 28, 46, 38, 58, 42, 67, 48, 75, 55, 63, 45, 82, 59, 71, 52, 92, 64, 77, 55, 69, 46, 61]
+  const findings = [
+    { signal: 'pods/exec', kind: 'new_resource', severity: 'HIGH' },
+    { signal: 'cluster role binding', kind: 'new_resource', severity: 'HIGH' },
+    { signal: 'create', kind: 'new_verb', severity: 'MEDIUM' },
+    { signal: 'get', kind: 'new_verb', severity: 'MEDIUM' },
+  ]
   return (
-    <div className="chart-wrap">
-      <div className="chart-y-labels mono">
-        <span>100</span>
-        <span>075</span>
-        <span>050</span>
-        <span>025</span>
-        <span>000</span>
-      </div>
-      <div className="chart-main">
-        <div className="chart-grid">
-          {[0, 1, 2, 3, 4].map((n) => <span key={n} />)}
+    <div className="recorded-finding-list">
+      {findings.map((finding) => (
+        <div className="recorded-finding-row" key={`${finding.kind}-${finding.signal}`}>
+          <span className={`severity ${finding.severity.toLowerCase()}`}>{finding.severity}</span>
+          <strong>{finding.signal}</strong>
+          <span className="mono">{finding.kind}</span>
         </div>
-        <div className="chart-bars">
-          {bars.map((height, index) => (
-            <div className="chart-bar-track" key={index}>
-              <motion.div
-                className={`chart-bar ${index === 17 ? 'chart-bar-highlight' : ''}`}
-                initial={{ height: 0 }}
-                animate={{ height: `${height}%` }}
-                transition={{ duration: 0.7, delay: index * 0.018 }}
-              />
-            </div>
-          ))}
-        </div>
-        <div className="chart-x-labels mono">
-          <span>00:00</span><span>04:00</span><span>08:00</span>
-          <span>12:00</span><span>16:00</span><span>20:00</span>
-        </div>
-      </div>
+      ))}
     </div>
   )
 }
 
-function IncidentFeed() {
+function IncidentFeed({ items = incidents }) {
+  const reduceMotion = useReducedMotion()
   return (
     <div className="incident-list">
-      {incidents.map((incident, index) => (
+      {items.map((incident, index) => (
         <motion.div
           className="incident-row"
           key={incident.id}
-          initial={{ opacity: 0, x: 12 }}
+          initial={reduceMotion ? false : { opacity: 0, x: 12 }}
           animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 0.25 + index * 0.09 }}
+          transition={{ delay: reduceMotion ? 0 : 0.25 + index * 0.09, duration: reduceMotion ? 0 : 0.3 }}
         >
           <div className={`incident-indicator ${incident.type}`} />
           <div className="incident-content">
@@ -280,76 +173,71 @@ function IncidentFeed() {
 }
 
 function ClusterHealth() {
-  const nodes = [
-    { name: 'worker-node-01', status: 'HEALTHY', cpu: 34, memory: 58 },
-    { name: 'worker-node-02', status: 'HEALTHY', cpu: 62, memory: 71 },
-    { name: 'worker-node-03', status: 'HEALTHY', cpu: 21, memory: 46 },
-  ]
-
   return (
-    <div className="node-list">
-      {nodes.map((node) => (
-        <div className="node-row" key={node.name}>
-          <div className="node-icon"><Box size={16} /></div>
-          <div className="node-main">
-            <div className="node-heading">
-              <strong>{node.name}</strong>
-              <span className="node-status"><span className="status-dot" />{node.status}</span>
-            </div>
-            <div className="resource-bars">
-              <div className="resource">
-                <span>CPU</span>
-                <div className="resource-track"><i style={{ width: `${node.cpu}%` }} /></div>
-                <span>{node.cpu}%</span>
-              </div>
-              <div className="resource">
-                <span>MEM</span>
-                <div className="resource-track"><i style={{ width: `${node.memory}%` }} /></div>
-                <span>{node.memory}%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      ))}
+    <div className="recorded-cluster-state">
+      <div><span>REGION</span><strong>ap-south-1</strong></div>
+      <div><span>WORKERS AT START</span><strong>3 × t3.micro · Ready</strong></div>
+      <div><span>FINAL STATE</span><strong>Resources removed · AWS APIs returned empty</strong></div>
     </div>
   )
 }
 
-function App() {
+function Dashboard({ onHome, onNavigate, profile }) {
   const [active, setActive] = useState('Overview')
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const [sourceData, setSourceData] = useState(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    loadLocalKrakenData(controller.signal)
+      .then(setSourceData)
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   return (
     <div className="app-shell scanline">
-      <Sidebar
-        active={active}
-        setActive={setActive}
-        mobileOpen={mobileOpen}
-        setMobileOpen={setMobileOpen}
-      />
+      <a className="dashboard-skip-link" href="#dashboard-content">Skip to dashboard content</a>
+      <Suspense fallback={<div className="abyss-core" aria-hidden="true" />}>
+        <AbyssCore />
+      </Suspense>
+      <div className="command-dock">
+        <Toolbar
+          ariaLabel="Black Pearl quick navigation"
+          className="command-dock-stage fixed inset-0 h-dvh w-screen overflow-hidden rounded-none border-0 bg-transparent pointer-events-none"
+          defaultEdge="bottom"
+          dockClassName="command-dock-glass"
+          shortcuts="off"
+          tools={dockTools}
+          value={active}
+          onValueChange={setActive}
+        >
+          <span />
+        </Toolbar>
+      </div>
+      <main className="main-area grid-bg app-foreground">
+        <Header active={active} onHome={onHome} onAlerts={() => setActive('Threat intelligence')} onProfile={() => onNavigate('profile')} sourceData={sourceData} profile={profile} />
 
-      <main className="main-area grid-bg">
-        <Header active={active} setMobileOpen={setMobileOpen} />
-
-        <div className="dashboard-content">
-          <div className="demo-banner">
-            <span className="demo-indicator" />
-            DEMONSTRATION DATA
-            <span className="demo-divider">/</span>
-            NOT CONNECTED TO LIVE CLUSTER
+        <div className="dashboard-content" id="dashboard-content" tabIndex={-1}>
+          <div className="site-source-banner">
+            <span className="site-source-indicator" />
+            {sourceData?.findings ? 'LOCAL HUNTER RECORDS' : 'AWS EKS INCIDENT RECORD · 30 AUG 2026'}
+            <span className="site-source-divider">/</span>
+            {sourceData?.findings || sourceData?.ledger ? 'READ ONLY · NOT A LIVE STREAM' : 'RECORDED ACTIVITY · NOT LIVE'}
+            {sourceData?.connected === false && <span className="site-source-divider">/ LOCAL API OFFLINE</span>}
           </div>
 
+          {active === 'Overview' ? (
+          <>
           <section className="page-heading">
             <div>
               <div className="eyebrow mono">COMMAND / OVERVIEW</div>
               <h1>Good evening, Operator.</h1>
-              <p>Your cluster security posture at a glance.</p>
+              <p>Verified outcomes from the Day 8 EKS security run.</p>
             </div>
-            <button className="range-button">
+            <span className="range-button">
               <Activity size={15} />
-              LAST 24 HOURS
-              <ChevronDown size={14} />
-            </button>
+              30 AUG 2026 · DAY 8
+            </span>
           </section>
 
           <section className="metric-grid">
@@ -362,17 +250,17 @@ function App() {
             <div className="panel chart-panel">
               <div className="panel-heading">
                 <div>
-                  <div className="panel-kicker mono">THREAT TELEMETRY</div>
-                  <h2>Detection activity</h2>
+                  <div className="panel-kicker mono">AWS EKS AUDIT / 30 AUG 2026 · FIVE MINUTES</div>
+                  <h2>Observed audit findings</h2>
                 </div>
                 <div className="chart-legend">
-                  <span className="legend-dot" /> EVENTS / HR
+                  <span className="legend-dot" /> 30 AUG 2026
                 </div>
               </div>
               <div className="chart-summary">
-                <strong>28</strong>
-                <span>events observed</span>
-                <span className="chart-trend"><ArrowUpRight size={14} /> 12.4%</span>
+                <strong>2,503</strong>
+                <span>audit events reviewed</span>
+                <span className="chart-trend">4 findings · 2 high</span>
               </div>
               <ThreatChart />
             </div>
@@ -380,27 +268,16 @@ function App() {
             <div className="panel posture-panel">
               <div className="panel-heading">
                 <div>
-                  <div className="panel-kicker mono">SECURITY POSTURE</div>
-                  <h2>Cluster integrity</h2>
+                  <div className="panel-kicker mono">RESPONSE VERIFICATION</div>
+                  <h2>Containment confirmed</h2>
                 </div>
                 <ShieldCheck size={19} className="green" />
               </div>
-              <div className="posture-score">
-                <div className="score-ring">
-                  <div>
-                    <strong>94</strong>
-                    <span>/ 100</span>
-                  </div>
-                </div>
-                <div className="score-caption">
-                  <strong>Healthy posture</strong>
-                  <span>Based on demonstration data</span>
-                </div>
-              </div>
               <div className="posture-checks">
-                <div><CheckCircle2 size={15} /> Policy enforcement <span>ACTIVE</span></div>
-                <div><CheckCircle2 size={15} /> Audit pipeline <span>ACTIVE</span></div>
-                <div><CheckCircle2 size={15} /> Evidence ledger <span>VERIFIED</span></div>
+                <div><CheckCircle2 size={15} /> Pod quarantine <span>APPLIED</span></div>
+                <div><CheckCircle2 size={15} /> Cluster-admin binding <span>NOT FOUND</span></div>
+                <div><CheckCircle2 size={15} /> Evidence ledger <span>44 ROWS · INTACT</span></div>
+                <div><CheckCircle2 size={15} /> Slack report <span>HTTP 200</span></div>
               </div>
             </div>
           </section>
@@ -410,7 +287,7 @@ function App() {
               <div className="panel-heading">
                 <div>
                   <div className="panel-kicker mono">HUNTER / FINDINGS</div>
-                  <h2>Recent incidents <span className="heading-count">03</span></h2>
+                  <h2>Day 8 findings <span className="heading-count">04</span></h2>
                 </div>
                 <button className="text-action" onClick={() => setActive('Threat intelligence')}>
                   VIEW ALL <ArrowUpRight size={14} />
@@ -422,26 +299,127 @@ function App() {
             <div className="panel infrastructure-panel">
               <div className="panel-heading">
                 <div>
-                  <div className="panel-kicker mono">KUBERNETES / NODES</div>
-                  <h2>Infrastructure</h2>
+                  <div className="panel-kicker mono">AWS / EKS SECURITY RUN</div>
+                  <h2>Cluster lifecycle</h2>
                 </div>
-                <span className="node-count">3 NODES</span>
+                <span className="node-count">3 WORKERS</span>
               </div>
               <ClusterHealth />
               <div className="infra-footer">
-                <span><span className="status-dot" /> ALL NODES READY</span>
-                <span className="mono">DEMO CLUSTER</span>
+                <span><span className="status-dot" /> LAST RECORDED RUN</span>
+                <span className="mono">TEARDOWN VERIFIED</span>
               </div>
             </div>
           </section>
+          </>
+          ) : (
+            <Suspense fallback={<div className="dashboard-page-loading" role="status">LOADING WORKSPACE</div>}>
+              <DashboardPage active={active} onNavigate={setActive} localFindings={sourceData?.findings} localLedger={sourceData?.ledger} />
+            </Suspense>
+          )}
 
           <footer className="app-footer">
             <span>BLACK PEARL <i>·</i> KRAKEN SECURITY ENGINE</span>
             <span className="mono">OPERATOR CONSOLE / BUILD 0.1.0</span>
+            <nav aria-label="Policy pages" className="app-footer-policies">
+              <button type="button" onClick={() => onNavigate('privacy')}>Privacy</button>
+              <button type="button" onClick={() => onNavigate('terms')}>Terms</button>
+              <button type="button" onClick={() => onNavigate('refunds')}>Refunds</button>
+              <button type="button" onClick={() => onNavigate('cookies')}>Cookies</button>
+              <button type="button" onClick={() => onNavigate('data-deletion')}>Data requests</button>
+            </nav>
           </footer>
         </div>
       </main>
     </div>
+  )
+}
+
+function App() {
+  const [pathname, setPathname] = useState(window.location.pathname)
+  const [showLandingIntro, setShowLandingIntro] = useState(() => window.location.pathname === '/')
+  const [profile, setProfile] = useState(null)
+  const [authBusy, setAuthBusy] = useState(false)
+  const [authError, setAuthError] = useState('')
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname)
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const navigate = (destination) => {
+    const routes = {
+      landing: '/',
+      dashboard: '/dashboard',
+      profile: '/profile',
+      privacy: '/privacy',
+      terms: '/terms',
+      refunds: '/refunds',
+      cookies: '/cookies',
+      'data-deletion': '/data-deletion',
+    }
+    const nextPath = destination.startsWith('/') ? destination : routes[destination] ?? '/'
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath)
+    }
+    setPathname(nextPath)
+    window.scrollTo({ top: 0, behavior: 'auto' })
+  }
+  const verifyGoogleCredential = useCallback(async (credential) => {
+    setAuthBusy(true)
+    setAuthError('')
+    try {
+      const response = await fetch('/api/v1/auth/google', {
+        method: 'POST',
+        headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+        cache: 'no-store',
+        credentials: 'omit',
+        body: JSON.stringify({ credential }),
+      })
+      const payload = await response.json().catch(() => ({}))
+      if (!response.ok) throw new Error(payload.error || `Google verification returned ${response.status}`)
+      if (!payload.profile?.id || !payload.profile?.email_verified) throw new Error('The server did not return a verified Google profile.')
+      setProfile(payload.profile)
+    } catch (error) {
+      setAuthError(error.message || 'Google sign-in could not be verified. Please try again.')
+    } finally {
+      setAuthBusy(false)
+    }
+  }, [])
+
+  const signOut = useCallback(() => {
+    setProfile(null)
+    setAuthError('')
+    window.google?.accounts?.id?.disableAutoSelect?.()
+  }, [])
+
+  const finishLandingIntro = useCallback(() => setShowLandingIntro(false), [])
+
+  if (pathname.startsWith('/dashboard')) {
+    return <Dashboard onHome={() => navigate('landing')} onNavigate={navigate} profile={profile} />
+  }
+
+  if (pathname === '/profile') {
+    return <Suspense fallback={<div className="profile-page-loading" role="status">Preparing profile…</div>}><ProfilePage profile={profile} busy={authBusy} error={authError} onCredential={verifyGoogleCredential} onGoogleLoadError={setAuthError} onSignOut={signOut} onNavigate={navigate} /></Suspense>
+  }
+
+  const trustPage = pathname.replace(/^\//, '')
+  if (['privacy', 'terms', 'refunds', 'cookies', 'data-deletion'].includes(trustPage)) {
+    return <Suspense fallback={<div className="trust-page-loading" role="status">Loading project information…</div>}><TrustPage page={trustPage} onNavigate={navigate} /></Suspense>
+  }
+
+  return (
+    <Suspense fallback={<div className="landing-page-loading" role="status">Preparing Black Pearl…</div>}>
+      <LandingPage
+        onOpenDashboard={() => navigate('dashboard')}
+        onOpenProfile={() => navigate('profile')}
+        profile={profile}
+        onNavigate={navigate}
+        onIntroFinish={finishLandingIntro}
+        showIntro={showLandingIntro}
+      />
+    </Suspense>
   )
 }
 

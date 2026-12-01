@@ -1,16 +1,48 @@
-# React + Vite
+# Black Pearl web experience
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This React/Vite app contains the public-facing landing-page preview and the
+operator-console demo. The dashboard uses sample records unless the optional
+local read-only API is configured.
 
-Currently, two official plugins are available:
+## Start it
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```powershell
+npm install
+npm run dev -- --host 0.0.0.0
+```
 
-## React Compiler
+Open the address Vite prints. `/` is the landing page; `/dashboard` is the
+console preview; `/profile` is the optional Google identity preview. The
+dashboard clearly identifies demo data and does not connect to or change a
+Kubernetes cluster.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Optional local data
 
-## Expanding the Oxlint configuration
+Copy `.env.example` to `.env.local`, set `VITE_KRAKEN_API_URL` to the local
+API address, and restart Vite. The API only reads Hunter snapshots and the
+Dead Man's Chest. See [`../kraken/api/README.md`](../kraken/api/README.md) for
+its setup and security limits. Leave the setting blank to keep the demo data.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Useful commands
+
+```powershell
+npm run build
+npm run lint
+```
+
+The landing page uses GSAP and Lenis for motion. The dashboard's Abyss Core
+uses WebGPU when available and falls back to a CSS-rendered black-hole scene.
+
+## Google profile preview
+
+Google sign-in is disabled until a Google **Web application** OAuth client ID
+is configured in both the root `.env` (`GOOGLE_CLIENT_ID`) and this app's
+`.env.local` (`VITE_GOOGLE_CLIENT_ID`). Install the backend requirements and
+start the local Kraken API for server-side token verification. Only the auth
+verification route is proxied by Vite; it does not persist an account or
+session. See [`../kraken/api/README.md`](../kraken/api/README.md) for setup.
+
+For local sign-in, open `http://localhost:5173`. Google requires HTTPS for
+phone/LAN origins, so `http://10.x.x.x:5173` can preview the responsive layout
+but cannot complete Google sign-in. Keep the development server on a trusted
+local network; do not expose it to the public internet.
