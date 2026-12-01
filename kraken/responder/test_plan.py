@@ -92,6 +92,16 @@ check(
 )
 
 check(
+    action_for("pods") == "delete_pod",
+    "ordinary pods can reach the explicit delete action",
+)
+
+check(
+    action_for("core/nodes") == "cordon_node",
+    "nodes can reach the explicit cordon action",
+)
+
+check(
     action_for("") is None,
     "an empty resource maps to nothing",
 )
@@ -186,6 +196,54 @@ check(
 check(
     plan([verdict(objects=[])])[0]["target"] == "unresolved",
     "and says so rather than inventing a target",
+)
+
+principal_only = plan([
+    verdict(
+        objects=[],
+        access_key_id="AKIAIOSFODNN7EXAMPLE",
+        credential_source="audit_log",
+    )
+])[0]
+check(
+    principal_only["action"] == "deactivate_iam_access_key"
+    and principal_only["outcome"] == "planned",
+    "an exact IAM user key enables the principal-level rung",
+)
+check(
+    principal_only["detail"]["response_rung"] == 3,
+    "the principal-level action records rung three",
+)
+check(
+    principal_only["detail"]["access_key_id"] == "AKIAIOSFODNN7EXAMPLE",
+    "the exact key identifier is retained for the action",
+)
+
+no_key = plan([verdict(objects=[])])[0]
+check(
+    no_key["outcome"] == "refused"
+    and no_key["detail"]["response_rung"] == 4,
+    "the final rung writes a refusal when no exact credential is known",
+)
+
+role_key = plan([
+    verdict(
+        principal="arn:aws:sts::974066991644:assumed-role/DevOps/alice",
+        objects=[],
+        access_key_id="AKIAIOSFODNN7EXAMPLE",
+    )
+])[0]
+check(
+    role_key["outcome"] == "refused",
+    "an IAM role session is not treated as a directly manageable user key",
+)
+
+temporary_key = plan([
+    verdict(objects=[], access_key_id="ASIAIOSFODNN7EXAMPLE")
+])[0]
+check(
+    temporary_key["outcome"] == "refused",
+    "temporary credentials never reach the IAM user key action",
 )
 
 check(

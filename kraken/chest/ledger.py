@@ -25,7 +25,7 @@ ENV_FILE = REPO_ROOT / ".env"
 CONNECT_TIMEOUT_SECONDS = 5
 
 MODES = ("dry_run", "execute")
-OUTCOMES = ("planned", "refused", "succeeded", "failed")
+OUTCOMES = ("planned", "refused", "succeeded", "unchanged", "failed")
 ASSESSMENTS = ("likely_malicious", "needs_review", "benign_expected")
 
 

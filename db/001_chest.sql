@@ -30,7 +30,7 @@ CREATE TABLE chest.actions (
     CONSTRAINT actions_mode_known
         CHECK (mode IN ('dry_run', 'execute')),
     CONSTRAINT actions_outcome_known
-        CHECK (outcome IN ('planned', 'refused', 'succeeded', 'failed')),
+        CHECK (outcome IN ('planned', 'refused', 'succeeded', 'unchanged', 'failed')),
     CONSTRAINT actions_assessment_known
         CHECK (assessment IN ('likely_malicious', 'needs_review', 'benign_expected'))
 );

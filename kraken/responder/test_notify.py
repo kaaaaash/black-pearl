@@ -46,6 +46,14 @@ def accepting(request, timeout=None):
     return Response()
 
 
+class RejectedResponse(Response):
+    status = 500
+
+
+def rejected_without_exception(request, timeout=None):
+    return RejectedResponse()
+
+
 def refusing(request, timeout=None):
     raise urllib.error.HTTPError(
         request.full_url,
@@ -240,6 +248,15 @@ check(
         opener=refusing,
     )["sent"] is False,
     "a 500 from slack is a failure, not an exception",
+)
+
+check(
+    notify(
+        report(decision()),
+        environ={"SLACK_WEBHOOK_URL": SECRET},
+        opener=rejected_without_exception,
+    )["sent"] is False,
+    "a non-2xx response is not reported as delivered",
 )
 
 check(

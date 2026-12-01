@@ -607,6 +607,13 @@ check(
     "a baseline predating object names still analyses",
 )
 
+rbac_window = object_window({"rbac.authorization.k8s.io/clusterrolebindings|cluster-scoped/bind-1": 1})
+rbac_window["principals"][0]["resources"] = {BINDING_KEY: 1}
+rbac_window["principals"][0]["granted_roles"] = {BINDING_KEY + "|cluster-admin": 1}
+rbac_finding = only_resource_finding(rbac_window)
+check(rbac_finding["granted_roles"] == ["cluster-admin"], "new RBAC binding findings preserve the granted role")
+check("cluster-admin" in rbac_finding["detail"], "the granted role is visible to Analyst hard indicators")
+
 print("{} assertions passed".format(passed))
 
 

@@ -12,7 +12,12 @@ from __future__ import annotations
 
 from hunter.baseline import COUNTED_STAGE
 from responder.plan import plan
-from responder.resolve import enrich, needs_resolution, resolve_from_events
+from responder.resolve import (
+    enrich,
+    needs_resolution,
+    resolve_access_key_id,
+    resolve_from_events,
+)
 
 
 passed = 0
@@ -37,10 +42,14 @@ def exec_event(
     namespace,
     name,
     stage=COUNTED_STAGE,
+    access_key_id=None,
 ):
+    user_info = {"username": user}
+    if access_key_id is not None:
+        user_info["extra"] = {"accessKeyId": [access_key_id]}
     return {
         "stage": stage,
-        "user": {"username": user},
+        "user": user_info,
         "verb": "create",
         "objectRef": {
             "resource": "pods",
@@ -206,6 +215,38 @@ check(
 )
 
 
+KEY_ID = "AKIAIOSFODNN7EXAMPLE"
+key_events = [
+    exec_event(BUILDER, "default", "web-1", access_key_id=KEY_ID),
+    exec_event(BUILDER, "default", None, access_key_id=KEY_ID),
+]
+check(
+    resolve_access_key_id(key_events, BUILDER, "pods/exec") == KEY_ID,
+    "one consistent exact key ID resolves for matching audit events",
+)
+check(
+    resolve_access_key_id(
+        key_events + [
+            exec_event(BUILDER, "default", "web-2", access_key_id="AKIA1234567890ABCDEF")
+        ],
+        BUILDER,
+        "pods/exec",
+    ) is None,
+    "multiple key IDs are ambiguous and refused",
+)
+check(
+    resolve_access_key_id(
+        [
+            exec_event(BUILDER, "default", "web-1", access_key_id=KEY_ID),
+            exec_event(BUILDER, "default", "web-2"),
+        ],
+        BUILDER,
+        "pods/exec",
+    ) is None,
+    "partial key metadata is not treated as complete evidence",
+)
+
+
 crowd = [
     exec_event(
         BUILDER,
@@ -313,6 +354,29 @@ check(
 check(
     "target_source" not in empty[0],
     "and no claim about where a target came from",
+)
+
+
+principal_only, stats = enrich(
+    [verdict()],
+    "black-pearl",
+    "ap-south-1",
+    20,
+    fetch=lambda c, r, m: [
+        exec_event(BUILDER, "default", None, access_key_id=KEY_ID)
+    ],
+)
+check(
+    principal_only[0].get("access_key_id") == KEY_ID,
+    "an exact key ID is retained when no object name was resolved",
+)
+check(
+    stats["credentials_resolved"] == 1,
+    "the resolver counts the principal-level target separately",
+)
+check(
+    plan(principal_only)[0]["action"] == "deactivate_iam_access_key",
+    "the third rung reaches a specific principal action",
 )
 
 
