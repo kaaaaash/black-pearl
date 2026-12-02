@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowLeft, ArrowUpRight, BadgeCheck, CircleUserRound, LogOut, ShieldCheck } from 'lucide-react'
 import GoogleSignInButton from './GoogleSignInButton'
+import BrandMark from './BrandMark'
 import './ProfilePage.css'
 
 function initials(profile) {
@@ -24,8 +25,8 @@ export default function ProfilePage({ profile, busy, error, onCredential, onGoog
       <a className="profile-skip-link" href="#profile-content">Skip to profile</a>
       <header className="profile-header">
         <button type="button" className="profile-brand" onClick={() => onNavigate('landing')}>
-          <span className="profile-brand-mark">BP</span>
-          <span>BLACK PEARL <small>OPERATOR ACCOUNT</small></span>
+          <BrandMark className="profile-brand-icon" />
+          <span className="profile-brand-copy"><span className="brand-wordmark">black pearl</span><small>OPERATOR ACCOUNT</small></span>
         </button>
         <nav aria-label="Profile navigation">
           <button type="button" onClick={() => onNavigate('dashboard')}>Dashboard</button>

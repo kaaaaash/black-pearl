@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'motion/react'
 import Toolbar from './components/Toolbar'
+import BrandMark from './BrandMark'
 import { incidents } from './dashboardData'
 import { loadLocalKrakenData } from './lib/krakenApi'
 import {
@@ -77,7 +78,10 @@ function Header({ active, onHome, onAlerts, onProfile, sourceData, profile }) {
     <header className="topbar">
       <div className="topbar-left">
         <div className="breadcrumb">
-          <button type="button" className="dashboard-home-button" onClick={onHome}>BLACK PEARL</button>
+          <button type="button" className="dashboard-home-button" onClick={onHome} aria-label="Black Pearl home">
+            <BrandMark className="dashboard-brand-icon" />
+            <span className="brand-wordmark">black pearl</span>
+          </button>
           <ChevronRight size={13} />
           <strong>{active.toUpperCase()}</strong>
         </div>

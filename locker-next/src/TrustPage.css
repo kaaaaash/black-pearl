@@ -47,9 +47,13 @@
   color: var(--trust-ink);
   text-decoration: none;
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .12em;
+  font-weight: 400;
+  letter-spacing: 0;
 }
+
+.trust-brand-icon { width: 36px; height: 36px; }
+.trust-brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.trust-brand-copy .brand-wordmark { font-size: 19px; }
 
 .trust-header small {
   display: block;

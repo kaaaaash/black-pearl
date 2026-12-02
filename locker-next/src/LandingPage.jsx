@@ -4,6 +4,7 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Lenis from 'lenis'
 import 'lenis/dist/lenis.css'
+import BrandMark from './BrandMark'
 import './LandingPage.css'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -640,7 +641,7 @@ function LoadingShoal({ onFinish, night }) {
 
   return (
     <div className="shoal-loading" data-night={night} role="status" aria-label="Loading Black Pearl">
-      <div className="shoal-loading-mark"><i /><i /><i /><span>BLACK PEARL</span></div>
+      <div className="shoal-loading-mark"><BrandMark className="shoal-loading-icon" /><span className="brand-wordmark">black pearl</span></div>
       <div className="shoal-loading-center">
         <span className="shoal-overline">SECURITY OPERATIONS / BLACK PEARL</span>
         <h1>the signal is<br /><em>gathering.</em></h1>
@@ -740,8 +741,8 @@ export default function LandingPage({ onOpenDashboard, onOpenProfile, profile, o
 
         <header className="shoal-header">
           <a className="shoal-brand" href="/" aria-label="Black Pearl home">
-            <span className="shoal-brand-mark"><i /><i /><i /></span>
-            <span>black pearl</span>
+            <BrandMark className="shoal-brand-icon" />
+            <span className="brand-wordmark">black pearl</span>
           </a>
           <nav className="shoal-nav" aria-label="Main navigation">
             <a href="#platform">Platform</a>
@@ -940,7 +941,7 @@ export default function LandingPage({ onOpenDashboard, onOpenProfile, profile, o
       </section>
 
       <footer className="landing-footer">
-        <a className="landing-footer-brand" href="#top">blackpearl <span>·</span> beyond the surface</a>
+        <a className="landing-footer-brand" href="#top"><BrandMark className="landing-footer-icon" /><span className="brand-wordmark">black pearl</span><span>·</span> beyond the surface</a>
         <span>SECURITY OPERATIONS / OPERATOR CONSOLE</span>
         <nav aria-label="Footer links">
           <a href="/privacy" onClick={(event) => { event.preventDefault(); onNavigate?.('privacy') }}>Privacy</a>

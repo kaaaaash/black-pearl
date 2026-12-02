@@ -12,9 +12,11 @@
 .profile-skip-link { position: fixed; z-index: 100; top: 10px; left: 10px; padding: 12px 15px; transform: translateY(-160%); background: #f4f4f2; color: #090a0c; }
 .profile-skip-link:focus { transform: translateY(0); }
 .profile-header { min-height: 72px; padding: 0 clamp(18px, 5vw, 76px); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,.12); }
-.profile-brand { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; color: inherit; background: none; text-align: left; font-size: 10px; font-weight: 700; letter-spacing: .14em; }
-.profile-brand small { display: block; margin-top: 4px; color: #8d9395; font: 8px 'DM Mono', monospace; letter-spacing: .1em; }
-.profile-brand-mark { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.36); border-radius: 50%; font: 10px 'DM Mono', monospace; }
+.profile-brand { display: inline-flex; align-items: center; gap: 10px; padding: 0; border: 0; color: inherit; background: none; text-align: left; font-size: 10px; font-weight: 400; letter-spacing: 0; }
+.profile-brand-icon { width: 36px; height: 36px; }
+.profile-brand-copy { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.profile-brand-copy .brand-wordmark { font-size: 19px; }
+.profile-brand small { display: block; color: #8d9395; font: 8px 'DM Mono', monospace; letter-spacing: .1em; }
 .profile-header nav { display: flex; gap: 8px; }
 .profile-header nav button,.profile-footer button { min-height: 44px; padding: 0 12px; border: 1px solid transparent; border-radius: 99px; color: #c0c4c4; background: transparent; font: 10px 'DM Mono', monospace; }
 .profile-header nav button:hover,.profile-footer button:hover { border-color: rgba(255,255,255,.2); color: #fff; }

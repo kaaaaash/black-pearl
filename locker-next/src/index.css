@@ -1,6 +1,33 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap');
 @import "tailwindcss";
 
+@font-face {
+  font-family: 'Bill ArchiType';
+  src: url('/fonts/Bill-ArchiType-Regular.otf?v=2') format('opentype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+.brand-mark-asset {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  mix-blend-mode: screen;
+}
+
+.brand-wordmark {
+  display: block;
+  color: inherit;
+  font-family: 'Bill ArchiType', sans-serif;
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: .9;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+
 :root {
   font-family: 'Manrope', sans-serif;
   color: #e8eee9;

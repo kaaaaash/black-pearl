@@ -291,6 +291,19 @@
   font-weight: 400;
 }
 
+.dashboard-home-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  color: #f0f0ed;
+  background: transparent;
+}
+
+.dashboard-brand-icon { width: 22px; height: 22px; }
+.breadcrumb .brand-wordmark { font-size: 15px; }
+
 .topbar-right {
   display: flex;
   align-items: center;
@@ -1119,6 +1132,9 @@
     font-size: 8px;
     gap: 6px;
   }
+
+  .dashboard-brand-icon { width: 18px; height: 18px; }
+  .breadcrumb .brand-wordmark { font-size: 13px; }
 }
 
 .dashboard-skip-link {

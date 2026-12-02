@@ -1,13 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500&display=swap');
 
-@font-face {
-  font-family: 'Bill ArchiType';
-  src: url('/fonts/Bill-ArchiType-Regular.otf?v=2') format('opentype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
 .shoal-page {
   --shoal-bg: #faf9f5;
   --shoal-ink: #202123;
@@ -115,23 +107,8 @@
   gap: 2px;
 }
 
-.shoal-brand-mark {
-  width: 18px;
-  height: 18px;
-  flex-direction: row;
-  flex-wrap: wrap;
-  gap: 2px;
-}
-
-.shoal-brand-mark i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border: 1px solid currentColor;
-}
-
-.shoal-brand-mark i:nth-child(2) { opacity: .55; }
-.shoal-brand-mark i:nth-child(3) { opacity: .75; }
+.shoal-brand-icon { width: 30px; height: 30px; }
+.shoal-brand .brand-wordmark { font-size: 22px; }
 
 .shoal-header-controls {
   display: flex;
@@ -434,20 +411,11 @@
   left: clamp(18px, 3.2vw, 48px);
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: .08em;
+  gap: 9px;
 }
 
-.shoal-loading-mark i {
-  width: 6px;
-  height: 6px;
-  border: 1px solid currentColor;
-}
-
-.shoal-loading-mark i:nth-child(2) { opacity: .55; }
-.shoal-loading-mark i:nth-child(3) { opacity: .75; margin-right: 4px; }
+.shoal-loading-icon { width: 28px; height: 28px; }
+.shoal-loading-mark .brand-wordmark { font-size: 18px; }
 
 .shoal-loading-center {
   display: flex;
@@ -1226,8 +1194,10 @@
 
 .landing-footer a { color: inherit; text-decoration: none; transition: color .2s ease; }
 .landing-footer a:hover { color: #e4e9e5; }
-.landing-footer-brand { color: #dbe2dd !important; font: 11px 'Manrope', sans-serif; letter-spacing: .01em; text-transform: none; }
-.landing-footer-brand span { color: #d69a69; padding-inline: 4px; }
+.landing-footer-brand { display: inline-flex; align-items: center; gap: 7px; color: #dbe2dd !important; font: 11px 'Manrope', sans-serif; letter-spacing: .01em; text-transform: none; }
+.landing-footer-icon { width: 20px; height: 20px; }
+.landing-footer-brand .brand-wordmark { font-size: 17px; }
+.landing-footer-brand > span:not(.brand-wordmark) { color: #d69a69; padding-inline: 2px; }
 
 @media (max-width: 900px) {
   .shoal-nav { gap: 13px; margin-right: 12px; }
@@ -1271,6 +1241,8 @@
 
 @media (max-width: 390px) {
   .shoal-brand { font-size: 10px; }
+  .shoal-brand-icon { width: 25px; height: 25px; }
+  .shoal-brand .brand-wordmark { font-size: 18px; }
   .shoal-header { padding-inline: 14px; }
   .shoal-enter { font-size: 0; }
   .shoal-enter svg { width: 16px; height: 16px; }

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowLeft, ArrowUpRight, ShieldCheck } from 'lucide-react'
+import BrandMark from './BrandMark'
 import './TrustPage.css'
 
 const updated = '30 November 2026'
@@ -78,7 +79,7 @@ export default function TrustPage({ page, onNavigate }) {
     <main className="trust-page">
       <a className="trust-skip-link" href="#trust-content">Skip to policy content</a>
       <header className="trust-header">
-        <PolicyLink href="/" onNavigate={onNavigate}><span className="trust-mark">BP</span><span>BLACK PEARL <small>SECURITY OPERATIONS</small></span></PolicyLink>
+        <PolicyLink href="/" onNavigate={onNavigate}><BrandMark className="trust-brand-icon" /><span className="trust-brand-copy"><span className="brand-wordmark">black pearl</span><small>SECURITY OPERATIONS</small></span></PolicyLink>
         <nav aria-label="Site navigation">
           <PolicyLink href="/" onNavigate={onNavigate}>Home</PolicyLink>
           <PolicyLink href="/dashboard" onNavigate={onNavigate}>Dashboard</PolicyLink>
