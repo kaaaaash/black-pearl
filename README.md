@@ -8,7 +8,7 @@
 Detect. Explain. Respond. Remember.
 
 Live preview: [black-pearl-brown.vercel.app](https://black-pearl-brown.vercel.app/)
-Case study: [34 chapters on Google Drive](TODO_DRIVE_LINK)
+Case study: [34 chapters on Google Drive](https://drive.google.com/drive/folders/16xpbEFO2NyhaoFtdme_69bFnyjVSdDds?usp=sharing)
 
 ![Black Pearl landing page](docs/images/landing.png)
 
@@ -178,9 +178,27 @@ Secure the service before connecting the service.
 
 ---
 
-## Run it locally
+## Running it
 
-TODO: add the exact commands for the console, the Kraken workflow and the local API.
+There is no one-command install. Black Pearl is a workflow against a real cluster, and the setup is the hard part.
+
+The quickest way to see it is the [live preview](https://black-pearl-brown.vercel.app/). It shows the recorded EKS incident without touching any cloud account.
+
+To run the full path yourself, this is the order it was run in:
+
+1. Provision the exercise environment with Terraform (the recorded run planned 57 resources and brought up three `t3.micro` workers)
+2. Let a baseline period pass with normal activity
+3. Introduce the change you want detected, inside a bounded attack window
+4. Run Hunter on the attack window, then Analyst on its findings
+5. Review the response plan. Responder defaults to dry-run
+6. Execute only with the explicit execute mode and a kill switch supplied for that invocation
+7. Verify the cluster state directly through the Kubernetes API, not through Responder's own report
+8. Run `verify_chain()` against the Chest
+9. Preserve evidence, then tear the environment down and query the provider to confirm nothing is left running
+
+Keep collection commands out of the attack window. They show up in the audit log and teach the baseline the wrong thing.
+
+The local snapshot API is optional and read-only. It is for reviewing saved snapshots and ledger history, not for operating a cluster.
 
 ---
 
